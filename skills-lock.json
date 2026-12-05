@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "impeccable": {
+      "commit": "fd00b34ef636a3b69b82e500b18370664dc9274e",
+      "computedHash": "aa961604eb0ff06cbb77a93957b8cdf3d250a9effcd76ef034f8504ef668a340",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "map-routing-geo-review": {
+      "commit": "86621ff682551c597c8f089249266c5bec83b7ba",
+      "computedHash": "fce4bc90986e26545599b12a1424d639ec2a926de6c95438e7c21f983a0bf81d",
+      "skillPath": "plugins/optional-specialist/skills/82-map-routing-geo-review/SKILL.md",
+      "source": "FluxonLab/Skillry",
+      "sourceType": "github"
+    },
+    "next-best-practices": {
+      "commit": "672deb21e70e471e0536d5ad7a67c14b8359e97e",
+      "computedHash": "9ea546a01ce0f1e93a6d3895b8f1d81177ec08257457d6a3848060b50b203191",
+      "skillPath": ".agents/skills/next-best-practices/SKILL.md",
+      "source": "vercel-labs/openreview",
+      "sourceType": "github"
+    },
+    "security-best-practices": {
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "computedHash": "f3a018deca655724357a5576d36026b78f174a97094d42d3ef5f7ff08c9c1f27",
+      "skillPath": "skills/.curated/security-best-practices/SKILL.md",
+      "source": "openai/skills",
+      "sourceType": "github"
+    },
+    "vercel-composition-patterns": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
