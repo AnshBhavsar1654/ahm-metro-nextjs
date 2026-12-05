@@ -39,7 +39,7 @@
   "how can i obtain daily metro pass as student?": [
     "Passes, Student and Senior Citizen Concessions, Discounts",
     "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
-    "Network Overview: Lines, Stations and Interchanges"
+    "Train Frequency and Gandhinagar / GIFT City Train Times"
   ],
   "is there a monthly pass": [
     "Passes, Student and Senior Citizen Concessions, Discounts",
@@ -141,8 +141,8 @@
   "thaltej": ["Station List by Line, Places Near Stations"],
   "what time does the metro start": [
     "Penalties, Fines and Time Limits",
-    "Train Frequency and Gandhinagar / GIFT City Train Times",
-    "Pages on This Website"
+    "Operating Hours, Timings, First and Last Train",
+    "Train Frequency and Gandhinagar / GIFT City Train Times"
   ],
   "how long from paldi to vastral gam": [
     "Station List by Line, Places Near Stations",
@@ -217,8 +217,8 @@
   ],
   "how many stations between thaltej gam and vastral gam": [
     "Fares and Ticket Prices",
-    "Train Frequency and Gandhinagar / GIFT City Train Times",
-    "Station List by Line, Places Near Stations"
+    "Station List by Line, Places Near Stations",
+    "Train Frequency and Gandhinagar / GIFT City Train Times"
   ],
   "distance from apmc to motera": [
     "Fares and Ticket Prices",
@@ -256,7 +256,11 @@
     "Network Overview: Lines, Stations and Interchanges"
   ],
   "sardar patel stadium to vgec": [],
-  "c6 road to gu": ["Station List by Line, Places Near Stations", "Network Overview: Lines, Stations and Interchanges"],
+  "c6 road to gu": [
+    "Station List by Line, Places Near Stations",
+    "Network Overview: Lines, Stations and Interchanges",
+    "Train Frequency and Gandhinagar / GIFT City Train Times"
+  ],
   "commerce six roads to sp stadium fare": [
     "Station List by Line, Places Near Stations",
     "Fares and Ticket Prices",
@@ -334,8 +338,8 @@
     "Network Overview: Lines, Stations and Interchanges"
   ],
   "rabari colony to apparel park fare please": [
-    "Station Facilities, Accessibility and Parking",
     "Station List by Line, Places Near Stations",
+    "Station Facilities, Accessibility and Parking",
     "Lost and Found"
   ],
   "koteshwar to koteshwar mandir": [
@@ -356,7 +360,7 @@
   "akshardham to juna sachivalaya and then to mahatma mandir": [
     "Station List by Line, Places Near Stations",
     "Train Frequency and Gandhinagar / GIFT City Train Times",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)"
+    "Fares and Ticket Prices"
   ],
   "AEC": ["Stations Not Open Yet (Airport, Sabarmati, New Lines)"],
   "aec station": ["Stations Not Open Yet (Airport, Sabarmati, New Lines)", "Station List by Line, Places Near Stations"],

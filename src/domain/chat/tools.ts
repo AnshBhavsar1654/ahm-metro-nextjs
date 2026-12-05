@@ -115,9 +115,10 @@ export const getNextTrains = safe("get_next_trains", (station: string, now: Stat
   }
   return {
     ...result,
-    note:
-      "Times marked approx are interpolated between timetable points. An empty list means no " +
-      "more trains today; 'first' and 'last' are the day's first and last trains.",
+    note: result.publishedService
+      ? "Use publishedService for the station's first and last departures by destination. A null first time is unpublished. Directions cover through trains only. Times marked approx are estimates."
+      : "Times marked approx are interpolated between timetable points. An empty list means no " +
+        "more trains today; 'first' and 'last' are the day's first and last trains.",
   }
 })
 

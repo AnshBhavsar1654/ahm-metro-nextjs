@@ -2,6 +2,7 @@
 
 import { ArrowRightLeft, ArrowDown, Clock } from "lucide-react"
 import LineBadge from "./LineBadge"
+import sabarmatiService from "@/data/sabarmati-railway-service.json"
 import { LINES, lineColor, type Line } from "@/lib/lines"
 import type { Alternative, JourneyTrains, Leg } from "@/lib/types"
 import { useTheme } from "@/lib/theme"
@@ -72,6 +73,7 @@ export const JourneyLegs = ({ legs }: { legs: Leg[] }) => {
 // Next timetabled trains for journeys onto the Yellow or Violet Line, which run only every half hour or so.
 export const NextTrainsCard = ({ data }: { data: JourneyTrains }) => {
   const { t, station } = useI18n()
+  const source = data.board_at === sabarmatiService.station ? "timetable.withStationNotice" : "timetable.source"
   return (
     <div className="rounded-lg border border-line-200 bg-surface-1">
       <div className="flex items-center gap-2 border-b border-line-200 bg-surface-0 px-4 py-3">
@@ -102,7 +104,7 @@ export const NextTrainsCard = ({ data }: { data: JourneyTrains }) => {
           <p className="mt-3 text-sm text-ink-900">{t("journey.noMore", { time: data.first })}</p>
         )}
         <p className="mt-3 font-mono text-[11px] tabular-nums text-ink-600">
-          {t("panel.firstLast", { first: data.first, last: data.last })} · {t("timetable.source")}
+          {t("panel.firstLast", { first: data.first, last: data.last })} · {t(source)}
         </p>
       </div>
     </div>

@@ -1,0 +1,11 @@
+{
+  "station": "Sabarmati Railway Station",
+  "source": "GMRC press note, 27 November 2026 (effective 28 November 2026)",
+  "url": "https://www.gujaratmetrorail.com/ahmedabad/wp-content/uploads/2026/06/Press-Note-Eng-on-27.11.2026.pdf",
+  "departures": [
+    { "destination": "APMC", "first": "06:27", "last": "23:10" },
+    { "destination": "Koteshwar Road", "first": null, "last": "23:35" },
+    { "destination": "Mahatma Mandir", "first": "06:45", "last": "21:10" },
+    { "destination": "Gift City", "first": "07:11", "last": "18:32" }
+  ]
+}

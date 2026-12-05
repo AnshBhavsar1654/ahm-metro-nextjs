@@ -59,8 +59,30 @@ const NextTrains = ({ station }: { station: string }) => {
   if (failed) return frequencies
   if (!data) return <div className="shimmer h-16 rounded-md" aria-label={t("panel.loadingTrains")} />
 
+  const { publishedService } = data
   return (
     <div className="space-y-3">
+      {publishedService && (
+        <div className="rounded-md border border-line-200">
+          <h4 className="border-b border-line-200 bg-surface-0 px-3 py-1.5 text-xs font-medium text-ink-900">
+            {t("panel.publishedFirstLast")}
+          </h4>
+          <ul className="divide-y divide-line-100">
+            {publishedService.departures.map(({ destination, first, last }) => (
+              <li key={destination} className="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5 text-sm">
+                <span className="text-ink-900">{localName(destination)}</span>
+                <span className="font-mono tabular-nums text-ink-600">
+                  {first ? t("panel.firstLast", { first, last }) : t("panel.lastOnly", { last })}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a className="block border-t border-line-100 px-3 py-1 text-xs text-ink-600 underline" href={publishedService.url}>
+            {t("panel.stationNotice")}
+          </a>
+        </div>
+      )}
+      {publishedService && <h4 className="text-xs font-medium text-ink-900">{t("panel.throughTrains")}</h4>}
       {data.directions.map((d) => (
         <div key={d.towards} className="rounded-md border border-line-200">
           <div className="border-b border-line-200 bg-surface-0 px-3 py-1.5 text-xs font-medium text-ink-600">
@@ -87,16 +109,28 @@ const NextTrains = ({ station }: { station: string }) => {
             </ul>
           ) : (
             <p className="px-3 py-2 text-sm text-ink-600">
-              {t("panel.noMore")} <span className="font-mono tabular-nums text-ink-900">{d.first}</span>
+              {publishedService ? (
+                t("panel.noMoreThrough")
+              ) : (
+                <>
+                  {t("panel.noMore")} <span className="font-mono tabular-nums text-ink-900">{d.first}</span>
+                </>
+              )}
             </p>
           )}
-          <p className="border-t border-line-100 px-3 py-1 font-mono text-[11px] tabular-nums text-ink-600">
-            {t("panel.firstLast", { first: d.first, last: d.last })}
-          </p>
+          {!publishedService && (
+            <p className="border-t border-line-100 px-3 py-1 font-mono text-[11px] tabular-nums text-ink-600">
+              {t("panel.firstLast", { first: d.first, last: d.last })}
+            </p>
+          )}
         </div>
       ))}
       {frequencies}
-      {data.source && <p className="text-[11px] text-ink-600">{t("panel.source", { source: t("timetable.source") })}</p>}
+      {data.source && (
+        <p className="text-[11px] text-ink-600">
+          {t("panel.source", { source: t(publishedService ? "timetable.withStationNotice" : "timetable.source") })}
+        </p>
+      )}
     </div>
   )
 }

@@ -34,21 +34,22 @@ The Pink Line at Koteshwar Road and the Light Blue Line at Gift City are not run
 
 === Operating Hours, Timings, First and Last Train ===
 
-Regular service: about 6:20 AM to 11:00 PM every day, including weekends and public holidays. The first train from APMC leaves at 6:20 AM.
+Regular Ahmedabad service starts around 6:20 AM daily. Last departures depend on line and direction. The first train from APMC leaves at 6:20 AM.
 Extended hours: GMRC extends service on special occasions, for example up to 12:30 AM after big events at Narendra Modi Stadium (Motera Stadium station) and up to 2:00 AM during Navratri. Extended timings are announced by GMRC for each occasion.
 Timetable: GMRC timetable effective 18 May 2026, on the /schedule page (PDF). There is no live train tracking; the next timetabled trains for a station are shown on its station panel.
 
 === Train Frequency and Gandhinagar / GIFT City Train Times ===
 
 Blue Line (East-West, Thaltej Gam to Vastral Gam):
-- Weekday peak hours: every 9 minutes
-- Weekday off-peak: every 10 minutes
-- Weekends: every 12 minutes
+- Weekday peak hours: every 7 minutes
+- Weekday off-peak and Saturday peak hours: every 10 minutes
+- Saturday off-peak and Sunday: every 12 minutes
+- Daily from 6:20 to 7:00 AM and 10:00 to 11:00 PM: every 20 minutes
+- Both terminals: first departure 6:20 AM, last departure 11:00 PM
 
 Red Line (North-South, APMC to Koteshwar Road):
-- Weekday peak hours: every 10 minutes
-- Weekday off-peak: every 12 minutes
-- Weekends: every 12 minutes
+- Daily: every 12 minutes until 10:00 PM, then every 20 minutes
+- From APMC: first departure 6:20 AM, last departure 11:10 PM. From Koteshwar Road: first departure 6:16 AM, last departure 11:00 PM.
 
 Yellow Line (Koteshwar Road to Mahatma Mandir, Gandhinagar):
 - Served by through trains from APMC (Red Line) that continue to Mahatma Mandir, so riders from APMC to Gandhinagar do not need to change trains.
@@ -60,7 +61,7 @@ Violet Line (GNLU to Gift City):
 
 Pink Line and Light Blue Line: not running yet (work in progress).
 
-Peak hours on weekdays: 8:00 AM to 11:00 AM and 5:00 PM to 8:00 PM.
+Blue Line peak hours Monday to Saturday: 8:00 AM to 11:00 AM and 5:00 PM to 8:00 PM.
 
 === Fares and Ticket Prices ===
 

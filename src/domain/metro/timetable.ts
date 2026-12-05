@@ -16,7 +16,9 @@
 import { NETWORK, calculateRouteDetails } from "./network"
 import { pyRoundInt, pySum } from "./rounding"
 import networkJson from "@/data/network.json"
+import sabarmatiService from "@/data/sabarmati-railway-service.json"
 import timetableJson from "@/data/timetable.json"
+import type { PublishedService } from "@/lib/types"
 
 export const TRANSFER_MINUTES = NETWORK.transferMinutes // walking between platforms plus a typical wait
 export const SOURCE = "GMRC timetable w.e.f. 18 May 2026"
@@ -91,18 +93,38 @@ for (const line of NETWORK.lines) {
 
 // ---------------------------------------------------------------- next trains
 
+const { station: SABARMATI_RAILWAY, ...SABARMATI_SERVICE } = sabarmatiService
+
+// The first and last northbound through trains are listed in both GMRC publications.
+const SABARMATI_THROUGH_CALLS = new Map<Train, number>()
+for (const { destination, first, last } of SABARMATI_SERVICE.departures) {
+  const trains = TRAINS.filter((train) => train.direction === "up" && train.stops.at(-1)![0] === destination).sort(
+    (a, b) => minutesOfDay(a.stops[0]![1]) - minutesOfDay(b.stops[0]![1]),
+  )
+  if (trains.length && first) {
+    SABARMATI_THROUGH_CALLS.set(trains[0]!, minutesOfDay(first))
+    SABARMATI_THROUGH_CALLS.set(trains.at(-1)!, minutesOfDay(last))
+  }
+}
+
 /** (station, minutes after midnight, approximate?) for every station the train passes. */
 function trainTimes(train: Train): TrainCall[] {
   const stops = train.stops
   const path = calculateRouteDetails(stops[0]![0], stops[stops.length - 1]![0]).route
   const known = new Map(stops.map(([name, t]) => [name, minutesOfDay(t)] as const))
   const index = path.map((s, i) => (known.has(s) ? i : -1)).filter((i) => i >= 0)
+  const sabarmatiCall = SABARMATI_THROUGH_CALLS.get(train)
   const out: TrainCall[] = []
   for (const [i, j] of zip(index)) {
     const ti = known.get(path[i]!)!
     const tj = known.get(path[j]!)!
     for (let k = i; k < j; k++) {
-      out.push([path[k]!, ti + ((tj - ti) * (k - i)) / (j - i), k !== i])
+      const station = path[k]!
+      if (station === SABARMATI_RAILWAY && sabarmatiCall !== undefined) {
+        out.push([station, sabarmatiCall, false])
+      } else {
+        out.push([station, ti + ((tj - ti) * (k - i)) / (j - i), k !== i])
+      }
     }
   }
   const lastKnown = path[index[index.length - 1]!]!
@@ -129,6 +151,7 @@ export function departures(
   station: string
   directions: { towards: string; trains: DepartureRow[]; first: string; last: string }[]
   source: string
+  publishedService?: PublishedService
 } | null {
   if (!CORRIDOR_STATIONS.has(station)) return null
   const nowMinutes = now.hour * 60 + now.minute
@@ -162,7 +185,12 @@ export function departures(
       last: clock(last.get(direction)!),
     })
   }
-  return { station, directions, source: SOURCE }
+  return {
+    station,
+    directions,
+    source: SOURCE,
+    ...(station === SABARMATI_RAILWAY && { publishedService: SABARMATI_SERVICE }),
+  }
 }
 
 // ---------------------------------------------------------------- journey time

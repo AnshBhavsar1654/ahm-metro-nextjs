@@ -14,7 +14,7 @@ import BaseTiles from "./BaseTiles"
 import { RouteDetailsSkeleton } from "./Skeleton"
 import { API_URL } from "@/lib/api"
 import { LINES, lineColor, type Line } from "@/lib/lines"
-import { LINE_STATIONS, stationStatus } from "@/lib/network"
+import { LINE_FREQUENCY, LINE_STATIONS, stationStatus } from "@/lib/network"
 import { JourneyLegs, NextTrainsCard, OtherRoutes } from "./JourneySummary"
 import { loadRecent, saveRecent } from "@/lib/recent"
 import { useI18n } from "@/i18n"
@@ -582,7 +582,14 @@ const RoutesInfo = () => {
                   <div className="mb-2 flex items-center gap-2 font-semibold text-ink-900">
                     <Clock size={16} /> {t("routes.freqTitle")}
                   </div>
-                  {t("routes.freqText")}
+                  <ul className="space-y-1.5">
+                    {[...new Set(routeDetails.legs.map((leg) => leg.line))].map((name) => (
+                      <li key={name}>
+                        <span className="font-medium text-ink-900">{lineName(name)}. </span>
+                        {t(LINE_FREQUENCY[lineByName[name]!.id])}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>

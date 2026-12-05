@@ -40,8 +40,9 @@ const en = {
   "corridor.red": "North-South Corridor",
   "corridor.yellow": "Corridor-1",
   "corridor.violet": "Corridor-2",
-  "freq.blue": "Every 9–10 min on weekdays, 12 min at weekends",
-  "freq.red": "Every 10–12 min",
+  "freq.blue":
+    "Every 7 min at weekday peak, 10 min off-peak on weekdays and at Saturday peak, and 12 min at other weekend times. Every 20 min from 06:20 to 07:00 and after 22:00. Peak hours are 08:00–11:00 and 17:00–20:00.",
+  "freq.red": "Every 12 min until 22:00, then every 20 min, daily.",
   "freq.timetable": "Runs to a timetable: check the next trains",
   "station.Elevated": "Elevated",
   "station.Underground": "Underground",
@@ -49,6 +50,7 @@ const en = {
   "gate.lift": "Lift No. {lift} near Gate No. {gates}",
   "gate.and": "&",
   "timetable.source": "GMRC timetable from 18 May 2026",
+  "timetable.withStationNotice": "GMRC timetable and Sabarmati Railway station notice",
 
   // Home
   "home.welcome": "Welcome to Ahmedabad Metro",
@@ -238,7 +240,12 @@ const en = {
   "panel.loadingTrains": "Loading next trains",
   "panel.towards": "Towards {place}",
   "panel.noMore": "No more trains today. First train",
+  "panel.noMoreThrough": "No more through trains today.",
   "panel.firstLast": "First {first} · Last {last}",
+  "panel.publishedFirstLast": "Published first and last departures",
+  "panel.lastOnly": "Last {last}",
+  "panel.stationNotice": "GMRC station notice (PDF)",
+  "panel.throughTrains": "Through trains between APMC and Gandhinagar or GIFT City",
   "panel.approx": "Estimated between timetable points",
   "panel.source": "Timetabled trains from the {source}. Times may change; there is no live tracking.",
   "panel.gates": "Gates and lifts",
@@ -275,8 +282,6 @@ const en = {
   "routes.copied": "Link copied",
   "routes.shareText": "Ahmedabad Metro journey",
   "routes.freqTitle": "Train frequency",
-  "routes.freqText":
-    "Trains on this route run frequently: about every 9 to 12 minutes, from 6:20 AM to 11:00 PM. No need to check a timetable.",
   "routes.map": "Route Map",
   "routes.allStops": "All stops",
   "routes.start": "Start: take the {line}",

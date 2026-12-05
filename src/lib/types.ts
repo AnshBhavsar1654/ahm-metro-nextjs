@@ -27,11 +27,18 @@ export type RouteDetails = Alternative & {
   alternatives: Alternative[]
 }
 
+export type PublishedService = {
+  source: string
+  url: string
+  departures: { destination: string; first: string | null; last: string }[]
+}
+
 export type StationDepartures = {
   station: string
   status?: string
   directions: { towards: string; trains: Departure[]; first: string; last: string }[]
   source: string | null
+  publishedService?: PublishedService
 }
 
 export type LineTrack = { id: string; name: string; status: string; stations: string[]; geometry: [number, number][] }
