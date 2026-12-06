@@ -5,6 +5,7 @@ import { stationStatus } from "@/lib/network"
 import en from "./en"
 import gu from "./gu"
 import hi from "./hi"
+import { door } from "./door"
 import { LANGUAGE_KEY, isLanguage, type Language } from "./languages"
 import { LINE_NAMES, STATION_NAMES } from "./names"
 
@@ -29,7 +30,9 @@ const buildValue = (lang: Language, setLang: (code: string) => void) => {
 
   // t('key', { name: 'x' }): the text in the current language, falling back to English, then to the key.
   const t = (key: string, vars?: Vars): string => {
-    const text = dict[key] ?? en[key as keyof typeof en] ?? key
+    const text = key.startsWith("door.")
+      ? (door[lang][key.slice(5) as keyof typeof door.en] ?? key)
+      : (dict[key] ?? en[key as keyof typeof en] ?? key)
     return vars ? text.replace(/\{(\w+)\}/g, (m, k: string) => String(vars[k] ?? m)) : text
   }
 

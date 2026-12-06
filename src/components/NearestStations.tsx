@@ -6,6 +6,9 @@ import "leaflet/dist/leaflet.css"
 import L from "leaflet"
 import axios from "axios"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { passJourney } from "@/lib/journey-handoff"
+import { searchJourneyPlaces } from "@/lib/place-search"
 import { Search, X, LocateFixed, Link as LinkIcon, MapPin, History, CircleAlert, Navigation, ChevronRight } from "lucide-react"
 import LineBadge from "./LineBadge"
 import { STATION_LINES } from "@/lib/network"
@@ -30,12 +33,10 @@ type NearbyStation = {
   path: LatLng[] | null
 }
 
-/** A place to search from: a Google or Nominatim suggestion, a recent search or a landmark. */
+/** A place to search from: a search suggestion, a recent search or a landmark. */
 type Place = {
   name?: string
   display_name?: string
-  place_id?: number
-  google_id?: string
   lat?: string | number
   lon?: string | number
   lng?: number
@@ -257,6 +258,7 @@ const Alert = ({ children, onDismiss }: { children: React.ReactNode; onDismiss?:
 const NearestStations = () => {
   const { theme } = useTheme()
   const { t, lang, station: localName } = useI18n()
+  const router = useRouter()
   // Error keys ("error.status|503") and place names that have translations ("Sabarmati Ashram", "near.centre").
   const showError = (e: string) => {
     const [key = "", status] = e.split("|")
@@ -287,9 +289,6 @@ const NearestStations = () => {
   const [resolvingLink, setResolvingLink] = useState(false)
 
   const latestRequest = useRef(0)
-  // Google Places through our server (src/server/places.ts), until it says to fall back to Nominatim.
-  const googleSearch = useRef(true)
-  const placesSession = useRef<string | null>(null)
 
   useEffect(() => {
     const close = () => setShowDropdown(false)
@@ -310,45 +309,6 @@ const NearestStations = () => {
     updateHistory(recentSearches.filter((item) => item.name !== name))
   }
 
-  const searchNominatim = useCallback(
-    async (query: string, limit: number, signal?: AbortSignal): Promise<Place[]> => {
-      const response = await axios.get("https://nominatim.openstreetmap.org/search", {
-        params: { q: `${query}, Ahmedabad, Gujarat`, format: "json", limit, "accept-language": `${lang},en` },
-        signal,
-      })
-      return Array.isArray(response.data) ? response.data : []
-    },
-    [lang],
-  )
-
-  // Google suggestions, or null to use Nominatim.
-  const searchGoogle = useCallback(
-    async (query: string, signal: AbortSignal): Promise<Place[] | null> => {
-      if (!googleSearch.current || typeof crypto === "undefined" || !crypto.randomUUID) return null
-      placesSession.current ??= crypto.randomUUID()
-      try {
-        const { data } = await axios.get(`${API_URL}/api/places/autocomplete`, {
-          params: { q: query, session: placesSession.current, lang },
-          signal,
-        })
-        if (data?.source === "google" && Array.isArray(data.suggestions)) {
-          return data.suggestions.map((s: { id: string; name: string; address: string }) => ({
-            google_id: s.id,
-            name: s.name,
-            display_name: s.address,
-          }))
-        }
-        googleSearch.current = false // over a limit or the month's budget: Nominatim from now on
-      } catch (err) {
-        if (axios.isCancel(err)) throw err
-      }
-      return null
-    },
-    [lang],
-  )
-
-  // Place autocomplete: Google Places, falling back to OpenStreetMap Nominatim. Searches once typing
-  // pauses for SEARCH_DELAY_MS, so half-typed words don't each cost a Google request.
   useEffect(() => {
     const query = searchQuery.trim()
     if (query.length < 3) {
@@ -360,7 +320,16 @@ const NearestStations = () => {
     const timer = setTimeout(async () => {
       setSuggestionsLoading(true)
       try {
-        setSuggestions((await searchGoogle(query, controller.signal)) ?? (await searchNominatim(query, 5, controller.signal)))
+        const places = await searchJourneyPlaces(query, lang, controller.signal)
+        if (!controller.signal.aborted)
+          setSuggestions(
+            places.map((place) => ({
+              name: place.name,
+              display_name: [place.name, place.address].filter(Boolean).join(", "),
+              latitude: place.latitude,
+              longitude: place.longitude,
+            })),
+          )
       } catch (err) {
         if (!axios.isCancel(err)) setSuggestions([])
       } finally {
@@ -372,7 +341,7 @@ const NearestStations = () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [searchQuery, searchGoogle, searchNominatim])
+  }, [searchQuery, lang])
 
   const fetchStations = useCallback(
     async (latitude: number, longitude: number, locationAccuracy: number | null = null, name: string | null = null) => {
@@ -411,40 +380,17 @@ const NearestStations = () => {
     }
   }, [fetchStations])
 
-  // A Google suggestion carries only its place ID; our server looks up where it is.
-  const locateGooglePlace = async (place: Place): Promise<{ lat: number; lon: number } | null> => {
-    const session = placesSession.current
-    placesSession.current = null // the session ends with this lookup
-    try {
-      const { data } = await axios.get(`${API_URL}/api/places/details`, { params: { id: place.google_id, session } })
-      if (typeof data?.latitude === "number" && typeof data?.longitude === "number")
-        return { lat: data.latitude, lon: data.longitude }
-      if (data?.source === "fallback") googleSearch.current = false
-    } catch {
-      // look the name up on Nominatim instead
-    }
-    const [match] = await searchNominatim(place.display_name || place.name || "", 1).catch(() => [])
-    return match ? { lat: parseFloat(String(match.lat)), lon: parseFloat(String(match.lon)) } : null
-  }
-
-  const selectPlace = async (place: Place) => {
+  const selectPlace = (place: Place) => {
     const name = place.display_name || place.name || ""
     setSearchQuery("")
     setSuggestions([])
     setShowDropdown(false)
 
-    let latitude = parseFloat(String(place.lat ?? place.latitude))
-    let longitude = parseFloat(String(place.lon ?? place.lng ?? place.longitude))
-    if (place.google_id) {
-      setLoading(true)
-      setError("")
-      const found = await locateGooglePlace(place)
-      if (!found || Number.isNaN(found.lat) || Number.isNaN(found.lon)) {
-        setLoading(false)
-        setError("error.unexpected")
-        return
-      }
-      ;({ lat: latitude, lon: longitude } = found)
+    const latitude = parseFloat(String(place.lat ?? place.latitude))
+    const longitude = parseFloat(String(place.lon ?? place.lng ?? place.longitude))
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      setError("error.unexpected")
+      return
     }
     saveToHistory({ name, lat: latitude, lng: longitude })
     fetchStations(latitude, longitude, null, name)
@@ -542,20 +488,23 @@ const NearestStations = () => {
                   )}
 
                   {suggestions.length > 0 && (
-                    <ul className="py-2">
-                      {suggestions.map((place) => (
-                        <li key={place.google_id ?? place.place_id}>
-                          <button
-                            type="button"
-                            onClick={() => selectPlace(place)}
-                            className="flex w-full items-start gap-2 px-4 py-2.5 text-left text-sm text-ink-900 hover:bg-surface-0"
-                          >
-                            <MapPin size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ink-600" />
-                            <span className="line-clamp-2">{place.display_name}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <ul className="py-2">
+                        {suggestions.map((place) => (
+                          <li key={`${place.latitude}:${place.longitude}:${place.display_name}`}>
+                            <button
+                              type="button"
+                              onClick={() => selectPlace(place)}
+                              className="flex w-full items-start gap-2 px-4 py-2.5 text-left text-sm text-ink-900 hover:bg-surface-0"
+                            >
+                              <MapPin size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ink-600" />
+                              <span className="line-clamp-2">{place.display_name}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="px-4 pb-2 text-xs text-ink-600">{t("door.placeAttribution")}</p>
+                    </>
                   )}
 
                   {!searchQuery.trim() && recentSearches.length > 0 && (
@@ -674,6 +623,21 @@ const NearestStations = () => {
                     ) : null}
                   </h2>
 
+                  {userLocation && placeName !== "near.centre" && (
+                    <button
+                      type="button"
+                      className="mb-4 min-h-11 rounded-md border border-line-200 bg-surface-1 px-4 text-sm font-semibold text-accent hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                      onClick={() => {
+                        passJourney({
+                          text: placeName || "Current location",
+                          point: { kind: "location", latitude: userLocation[0], longitude: userLocation[1] },
+                        })
+                        router.push("/routes")
+                      }}
+                    >
+                      {t("door.startHere")}
+                    </button>
+                  )}
                   {nearestStations.length === 0 ? (
                     <div className="rounded-lg border border-line-200 bg-surface-1 p-8 text-center">
                       <p className="font-sans text-base font-semibold text-ink-900">{t("near.none")}</p>

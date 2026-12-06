@@ -51,10 +51,11 @@ const MAPS_HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; AhmedabadMetroBot
 const NUM = "(-?\\d+(?:\\.\\d+)?)"
 // (pattern, latitude group, longitude group)
 const COORD_PATTERNS: [RegExp, 1 | 2, 1 | 2][] = [
-  [new RegExp(`@${NUM},${NUM}`), 1, 2],
-  [new RegExp(`[?&](?:q|query|ll|center)=${NUM},${NUM}`), 1, 2],
+  [new RegExp(`[?&](?:q|query)=${NUM},${NUM}`), 1, 2],
   [new RegExp(`!3d${NUM}!4d${NUM}`), 1, 2],
   [new RegExp(`!4d${NUM}!3d${NUM}`), 2, 1],
+  [new RegExp(`[?&](?:ll|center)=${NUM},${NUM}`), 1, 2],
+  [new RegExp(`@${NUM},${NUM}`), 1, 2],
 ]
 
 /** The query string of a URL (after '?'), with any '#fragment' removed first. */
@@ -214,23 +215,25 @@ async function table(
   lat: number,
   lng: number,
   stations: StationWithCoords[],
-): Promise<[number[], (number | null)[]] | null> {
+  towardsLocation = false,
+  timeout = 10_000,
+): Promise<[(number | null)[], (number | null)[]] | null> {
   const coordinates = [`${lng},${lat}`, ...stations.map((s) => `${s.longitude},${s.latitude}`)].join(";")
   try {
-    const params = new URLSearchParams({ sources: "0", annotations: "distance,duration" })
+    const params = new URLSearchParams({ [towardsLocation ? "destinations" : "sources"]: "0", annotations: "distance,duration" })
     const response = await fetch(`${base}/table/v1/${profile}/${coordinates}?${params}`, {
       headers: ROUTER_HEADERS,
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(timeout),
     })
     if (!response.ok) return null // service error: treat it as unavailable
     const data = (await response.json()) as {
       distances: (number | null)[][]
       durations: (number | null)[][]
     }
-    const distances = data.distances[0]!.slice(1)
-    const durations = data.durations[0]!.slice(1)
-    if (distances.length !== stations.length || distances.some((d) => d === null || d === undefined)) return null
-    return [distances.map((d) => d! / 1000), durations.map((t) => (t === null || t === undefined ? null : t / 60))]
+    const distances = towardsLocation ? data.distances.slice(1).map((row) => row[0]) : data.distances[0]!.slice(1)
+    const durations = towardsLocation ? data.durations.slice(1).map((row) => row[0]) : data.durations[0]!.slice(1)
+    if (distances.length !== stations.length || durations.length !== stations.length) return null
+    return [distances.map((d) => (d == null ? null : d / 1000)), durations.map((t) => (t == null ? null : t / 60))]
   } catch {
     return null
   }
@@ -243,14 +246,22 @@ async function routePath(
   lat: number,
   lng: number,
   station: StationWithCoords,
+  towardsLocation = false,
+  timeout = 10_000,
 ): Promise<[number, number][] | null> {
+  const endpoints: [number, number][] = [
+    [lat, lng],
+    [station.latitude, station.longitude],
+  ]
+  if (towardsLocation) endpoints.reverse()
+  const coordinates = endpoints.map(([latitude, longitude]) => `${longitude},${latitude}`).join(";")
   try {
     const response = await fetch(
-      `${base}/route/v1/${profile}/${lng},${lat};${station.longitude},${station.latitude}?${new URLSearchParams({
+      `${base}/route/v1/${profile}/${coordinates}?${new URLSearchParams({
         overview: "full",
         geometries: "geojson",
       })}`,
-      { headers: ROUTER_HEADERS, signal: AbortSignal.timeout(10_000) },
+      { headers: ROUTER_HEADERS, signal: AbortSignal.timeout(timeout) },
     )
     if (!response.ok) return null
     const data = (await response.json()) as {
@@ -258,10 +269,55 @@ async function routePath(
     }
     const coords = data.routes[0]!.geometry.coordinates
     const path = coords.map(([pLng, pLat]) => [pyRound(pLat, 6), pyRound(pLng, 6)] as [number, number])
-    return [[lat, lng], ...path, [station.latitude, station.longitude]]
+    return [endpoints[0]!, ...path, endpoints[1]!]
   } catch {
     return null
   }
+}
+
+export async function journeyWalkCandidates(
+  latitude: number,
+  longitude: number,
+  towardsLocation = false,
+): Promise<{ station: StationWithCoords; km: number; minutes: number; estimated: boolean }[]> {
+  const candidates = getStationsWithCoordinates()
+    .filter(({ name }) => isOperational(name))
+    .map((station) => ({
+      ...station,
+      straight: straightLineKm(latitude, longitude, station.latitude, station.longitude),
+    }))
+    .sort((a, b) => a.straight - b.straight)
+    .slice(0, 8)
+  if (candidates[0]!.straight > 6) return []
+  const { base, profile } = ROUTERS[0]!
+  const walking = await table(
+    process.env.WALK_ROUTER_URL || base,
+    profile,
+    latitude,
+    longitude,
+    candidates,
+    towardsLocation,
+    3200,
+  )
+  return candidates
+    .flatMap(({ straight, ...station }, index) => {
+      const minutes = walking?.[1][index]
+      if (walking && (minutes == null || walking[0][index] == null)) return []
+      return [
+        {
+          station,
+          km: walking?.[0][index] ?? straight,
+          minutes: minutes ?? (straight * 60) / 4,
+          estimated: minutes == null,
+        },
+      ]
+    })
+    .filter((candidate) => candidate.km <= 6)
+}
+
+export function journeyWalkPath(latitude: number, longitude: number, station: StationWithCoords, towardsLocation: boolean) {
+  const { base, profile } = ROUTERS[0]!
+  return routePath(process.env.WALK_ROUTER_URL || base, profile, latitude, longitude, station, towardsLocation, 2200)
 }
 
 export async function getNearbyStationsData(lat: number | null, lng: number | null): Promise<NearbyStation[]> {
@@ -288,7 +344,7 @@ export async function getNearbyStationsData(lat: number | null, lng: number | nu
   let router: { kind: "walk" | "road"; base: string; profile: string } | null = null
   for (const option of ROUTERS) {
     const result = await table(option.base, option.profile, lat, lng, candidates)
-    if (result) {
+    if (result && result[0].every((distance) => distance !== null)) {
       router = option
       const [distances, minuteOptions] = result
       candidates.forEach((station, i) => {

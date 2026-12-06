@@ -220,6 +220,21 @@ export function journeyMinutes(legs: JourneyLeg[]): number {
   return pyRoundInt(ride + TRANSFER_MINUTES * changes)
 }
 
+/** Next published through service after the rider reaches the boarding station, in IST minutes. */
+export function scheduledRide(from: string, to: string, readyAt: number) {
+  let best: { departure: number; arrival: number; approximate: boolean; destination: string } | null = null
+  for (const train of SCHEDULE) {
+    const origin = train.times.findIndex(([station]) => station === from)
+    const destination = train.times.findIndex(([station]) => station === to)
+    if (origin < 0 || destination <= origin) continue
+    const [, departure, approxFrom] = train.times[origin]!
+    const [, arrival, approxTo] = train.times[destination]!
+    if (departure < readyAt || (best && best.arrival <= arrival)) continue
+    best = { departure, arrival, approximate: approxFrom || approxTo, destination: train.destination }
+  }
+  return best
+}
+
 /** True if the whole journey can be made without changing trains (it spans several lines). */
 export function throughService(legs: JourneyLeg[]): boolean {
   return legs.length > 1 && throughTrain(legs[0]!.from, legs[legs.length - 1]!.to)

@@ -36,6 +36,12 @@ describe("google maps link parsing (golden)", () => {
     expect(extractCoordinatesFromUrl("https://x.test/#!3d23.0225!4d72.5714")).toEqual([23.0225, 72.5714])
     expect(extractCoordinatesFromUrl("https://x.test/#!4d72.5714!3d23.0225")).toEqual([23.0225, 72.5714])
   })
+
+  it("uses the shared pin instead of the map viewport for a place link", () => {
+    expect(extractCoordinatesFromUrl("https://www.google.com/maps/place/X/@23.02,72.57,15z/data=!3d23.08!4d72.49")).toEqual([
+      23.08, 72.49,
+    ])
+  })
 })
 
 describe("nearby stations with a stubbed router (port logic, deterministic)", () => {

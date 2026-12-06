@@ -50,7 +50,9 @@ All optional; see [.env.example](.env.example).
 | `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS` | `0.2`, `1024` | |
 | `LLM_CONCURRENCY` | `8` | Model calls running at once. |
 | `CHAT_LIMIT_PER_MINUTE` | `20` | Chat messages per client IP per minute. |
-| `MAPS_API_KEY` | none | Google Places (New), used only for the Nearest Stations place search (server-side; see below). Without it, or without Redis, the search uses OpenStreetMap Nominatim. |
+| `JOURNEY_GEOCODER_URL` | `https://photon.komoot.io` | Base URL of the Photon place search used by the planner and nearest-station finder. |
+| `WALK_ROUTER_URL` | FOSSGIS routed-foot | Base URL of an OSRM-compatible foot router used by door-to-door planning. |
+| `MAPS_API_KEY` | none | Google Places key for the legacy `/api/places/autocomplete` and `/api/places/details` endpoints. |
 | `PLACES_MONTHLY_BUDGET`, `PLACES_DAILY_CAP` | `8000`, `400` | Google calls allowed per SKU per month / per day. These can only lower the built-in limits. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | none | Shared state in Upstash Redis (also `KV_REST_API_URL` / `KV_REST_API_TOKEN`). |
 | `REDIS_PREFIX` | `metro` | Key prefix in Redis. |
@@ -64,15 +66,12 @@ models' cooldowns live in a small store (`src/server/store.ts`). With Upstash cr
 by every server instance and kept across deploys. Without them it lives in the server process, as the FastAPI
 backend did, and the visit total is saved to `.data/visits.json`.
 
-### Google Places: free usage only
+### Journey planning providers
 
-`src/server/places.ts` proxies Places Autocomplete (New) and Place Details (New, `location` field only) for the
-Nearest Stations search. The key stays on the server. Google gives 10,000 free calls a month for each SKU, so
-each SKU stops at 8,000 for the rest of the month (Pacific time, as Google bills). Each client IP gets 30
-suggestions a minute and 200 a day, and all clients together get 60 a minute and 400 a day. Details is allowed
-only for a place the autocomplete just offered in that session. Once any limit is reached, or if Redis can't be
-reached, the search falls back to Nominatim. In Google Cloud, restrict the key to Places API (New) and set
-per-day quotas as a backstop.
+The planner uses Photon for address and landmark suggestions and an OSRM foot profile for walking estimates.
+The defaults are public services for light usage. Set both provider URLs to capacity you control for a public
+rollout. When walking routing is unavailable, the planner shows a labeled straight-line estimate without a
+walking path. The legacy Google Places endpoints continue to enforce their server-side request budgets.
 
 ## Deploying
 

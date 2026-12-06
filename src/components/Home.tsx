@@ -27,7 +27,8 @@ import {
   GitBranch,
   Ruler,
 } from "lucide-react"
-import { API_URL } from "@/lib/api"
+import { passJourney } from "@/lib/journey-handoff"
+import { JourneyLocationInput, type JourneyInputValue } from "./JourneyLocationInput"
 import { LINES } from "@/lib/lines"
 import { ALL_STATIONS, LINE_FREQUENCY, LINE_STATIONS, isOperational, serviceStatus, stationStatus } from "@/lib/network"
 import { loadRecent, type Journey } from "@/lib/recent"
@@ -193,91 +194,40 @@ const selectClass =
 
 // The primary task, right on the hero: pick two stations and jump to the planner with the result.
 const JourneyPlanner = () => {
-  const { t, stationOption } = useI18n()
+  const { t } = useI18n()
   const router = useRouter()
-  const [stations, setStations] = useState<string[] | null>(null)
-  const [source, setSource] = useState("")
-  const [destination, setDestination] = useState("")
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch(`${API_URL}/api/stations`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setStations(Array.isArray(data) ? data : []))
-      .catch((err) => err.name !== "AbortError" && setStations([]))
-    return () => controller.abort()
-  }, [])
-
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // The planner reads the journey from the URL query (?from=&to=).
-    router.push(
-      source && destination && source !== destination
-        ? `/routes?${new URLSearchParams({ from: source, to: destination })}`
-        : "/routes",
-    )
-  }
-
-  const loading = stations === null
-  const unavailable = stations !== null && stations.length === 0
-  const canGo = unavailable || (source && destination && source !== destination)
+  const [from, setFrom] = useState<JourneyInputValue>({ text: "" })
+  const [to, setTo] = useState<JourneyInputValue>({ text: "" })
 
   return (
     <form
-      onSubmit={onSubmit}
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (from.point?.kind === "station" && to.point?.kind === "station") {
+          router.push(`/routes?${new URLSearchParams({ from: from.point.name, to: to.point.name })}`)
+        } else {
+          passJourney(from, to)
+          router.push("/routes")
+        }
+      }}
       className="rounded-lg border border-line-200 bg-surface-1 p-4 text-left shadow-lg"
       aria-label={t("home.planAria")}
     >
       <div className="mb-3 font-sans text-base font-semibold text-ink-900">{t("home.where")}</div>
       <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
-        {!unavailable && (
-          <>
-            <div>
-              <label htmlFor="home-from" className="mb-1 block text-xs font-medium text-ink-600">
-                {t("common.from")}
-              </label>
-              <select
-                id="home-from"
-                value={source}
-                onChange={(e) => setSource(e.target.value)}
-                disabled={loading}
-                className={selectClass}
-              >
-                <option value="">{loading ? t("home.loadingStations") : t("home.chooseStation")}</option>
-                {(stations || []).map((s) => (
-                  <option key={s} value={s} disabled={stationStatus(s) === "construction"}>
-                    {stationOption(s)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="home-to" className="mb-1 block text-xs font-medium text-ink-600">
-                {t("common.to")}
-              </label>
-              <select
-                id="home-to"
-                value={destination}
-                onChange={(e) => setDestination(e.target.value)}
-                disabled={loading}
-                className={selectClass}
-              >
-                <option value="">{loading ? t("home.loadingStations") : t("home.chooseStation")}</option>
-                {(stations || []).map((s) => (
-                  <option key={s} value={s} disabled={stationStatus(s) === "construction"}>
-                    {stationOption(s)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </>
-        )}
+        <JourneyLocationInput
+          label={t("common.from")}
+          value={from}
+          onChange={setFrom}
+          stations={ALL_STATIONS}
+          allowFutureStations
+        />
+        <JourneyLocationInput label={t("common.to")} value={to} onChange={setTo} stations={ALL_STATIONS} allowFutureStations />
         <button
           type="submit"
-          disabled={!canGo}
-          className={`inline-flex items-center justify-center gap-2 rounded-md bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-ink-300 ${unavailable ? "md:col-span-3" : ""}`}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {t("home.findRoute")} <ArrowRight strokeWidth={1.75} size={16} />
+          {t("door.find")} <ArrowRight strokeWidth={1.75} size={16} aria-hidden="true" />
         </button>
       </div>
     </form>
@@ -319,7 +269,7 @@ const Home = () => {
 
   return (
     <div className="flex min-h-full w-full flex-col bg-surface-0">
-      <section className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col overflow-hidden">
+      <section className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col">
         <Image className="object-cover" src={cover} alt="" fill priority sizes="100vw" />
         <div className="absolute inset-0 bg-navy-900/60" aria-hidden="true" />
 
