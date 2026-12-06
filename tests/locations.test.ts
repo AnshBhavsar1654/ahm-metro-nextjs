@@ -42,6 +42,23 @@ describe("google maps link parsing (golden)", () => {
       23.08, 72.49,
     ])
   })
+
+  it("follows a Google Maps short link pasted with its share text", async () => {
+    const short = "https://maps.app.goo.gl/example"
+    const target = "https://www.google.com/maps/place/Example/@23.02,72.57,15z/data=!3d23.08!4d72.49"
+    const redirect = vi.fn().mockResolvedValue(new Response(null, { status: 302, headers: { Location: target } }))
+    vi.stubGlobal("fetch", redirect)
+    try {
+      await expect(resolveGoogleMapsUrl(`Example location\n(${short})`)).resolves.toMatchObject({
+        latitude: 23.08,
+        longitude: 72.49,
+        resolved_url: target,
+      })
+      expect(redirect).toHaveBeenCalledWith(short, expect.objectContaining({ redirect: "manual" }))
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 describe("nearby stations with a stubbed router (port logic, deterministic)", () => {

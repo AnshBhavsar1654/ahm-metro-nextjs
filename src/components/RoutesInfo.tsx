@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo, useRef, useCallback } from "react"
+import { Fragment, useState, useEffect, useMemo, useRef, useCallback } from "react"
 import { MapContainer, Marker, Polyline, Tooltip, useMap } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
@@ -8,21 +8,21 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png"
 import markerIcon from "leaflet/dist/images/marker-icon.png"
 import markerShadow from "leaflet/dist/images/marker-shadow.png"
 import { useSearchParams } from "@/lib/router"
-import { Route, TrainFront, Banknote, Map, ArrowRightLeft, Clock, Share2, Check, History } from "lucide-react"
+import { Route, TrainFront, Map, ArrowRightLeft, Share2, Check, History } from "lucide-react"
 import PageHeader from "./PageHeader"
 import BaseTiles from "./BaseTiles"
 import RouteTrain from "./RouteTrain"
 import DoorJourneySummary from "./DoorJourneySummary"
-import { JourneyLocationInput, resolveJourneyInput, stationInput } from "./JourneyLocationInput"
+import { JourneyLocationInput, resolveJourneyInput, stationInput, type JourneyInputValue } from "./JourneyLocationInput"
 import { RouteDetailsSkeleton } from "./Skeleton"
 import { API_URL } from "@/lib/api"
 import { LINES, lineColor, type Line } from "@/lib/lines"
-import { ALL_STATIONS, LINE_FREQUENCY, LINE_STATIONS, stationStatus } from "@/lib/network"
-import { JourneyLegs, NextTrainsCard, OtherRoutes } from "./JourneySummary"
+import { ALL_STATIONS, LINE_FREQUENCY, LINE_STATIONS, routeStopLines, stationStatus } from "@/lib/network"
+import { NextTrainsCard } from "./JourneySummary"
 import { loadRecent, saveRecent } from "@/lib/recent"
 import { useI18n } from "@/i18n"
 import { useTheme, mapPalette } from "@/lib/theme"
-import type { Alternative, JourneyTrains, Leg, LineTrack } from "@/lib/types"
+import type { LineTrack } from "@/lib/types"
 import type { DoorJourney } from "@/lib/journey"
 import { clearJourney, peekJourney } from "@/lib/journey-handoff"
 
@@ -34,21 +34,6 @@ delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl
 L.Icon.Default.mergeOptions({ iconRetinaUrl: markerIcon2x.src, iconUrl: markerIcon.src, shadowUrl: markerShadow.src })
 
 type LatLng = [number, number]
-
-type Journey = {
-  route: string[]
-  interchanges: string[]
-  instructions: string[]
-  fare: number | null
-  distance: number
-  legs: Leg[]
-  minutes: number | null
-  through: boolean
-  nextTrains: JourneyTrains | null
-  notOpen: Record<string, string>
-  geometry: LatLng[]
-  alternatives: Alternative[]
-}
 
 const createRingIcon = (borderColor: string, fill: string, size: [number, number] = [16, 16], borderWidth = 3) =>
   L.divIcon({
@@ -100,6 +85,7 @@ const RoutesInfo = () => {
   const [copied, setCopied] = useState(false)
   const { theme } = useTheme()
   const { t, station: localName, line: lineName } = useI18n()
+  const mapsPlaceLabel = t("near.mapsPlace")
   // Errors are translation keys, optionally followed by a station name after a pipe.
   const showError = (e: string) => {
     const [key = "", name = ""] = String(e).split("|")
@@ -110,22 +96,41 @@ const RoutesInfo = () => {
   const [to, setTo] = useState(prefill?.to ?? stationInput(""))
   const selectedSource = from.point?.kind === "station" ? from.point.name : ""
   const selectedDest = to.point?.kind === "station" ? to.point.name : ""
-  const [routeDetails, setRouteDetails] = useState<Journey | null>(null)
   const [options, setOptions] = useState<DoorJourney[]>([])
   const [optionIndex, setOptionIndex] = useState(0)
   const doorTrip = options[optionIndex]
-  const displayedRoute = doorTrip?.route ?? routeDetails?.route
+  const accessGeometry = doorTrip?.access?.path ?? doorTrip?.access?.connection
+  const egressGeometry = doorTrip?.egress?.path ?? doorTrip?.egress?.connection
+  const hasWalkingConnection = Boolean(doorTrip?.access?.connection || doorTrip?.egress?.connection)
+  const displayedRoute = doorTrip?.route
+  const displayedLegs = doorTrip?.legs
+  const stopLines = useMemo(() => routeStopLines(displayedRoute ?? [], displayedLegs ?? []), [displayedRoute, displayedLegs])
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const submitting = useRef(false)
   const resultRef = useRef<HTMLDivElement>(null)
-  const clearResults = () => {
+  const clearResults = useCallback(() => {
     setOptions([])
-    setRouteDetails(null)
     setError("")
-  }
+  }, [])
+  const changeFrom = useCallback(
+    (value: JourneyInputValue) => {
+      setFrom(value)
+      clearResults()
+    },
+    [clearResults],
+  )
+  const changeTo = useCallback(
+    (value: JourneyInputValue) => {
+      setTo(value)
+      clearResults()
+    },
+    [clearResults],
+  )
 
   const getStationColor = (stationName: string) => {
+    const activeLine = lineByName[stopLines.get(stationName) ?? ""]
+    if (activeLine) return lineColor(activeLine, theme)
     for (const [lineName, stationList] of Object.entries(metroLines)) {
       if (stationList.includes(stationName)) {
         return lineColor(lineByName[lineName]!, theme)
@@ -190,9 +195,9 @@ const RoutesInfo = () => {
 
   // What to do at a station on the route: which line to take at the start, and what happens at a line change.
   const stationNote = (index: number) => {
-    const legs = routeDetails?.legs || []
+    const legs = doorTrip?.legs || []
     if (index === 0 && legs[0]) return t("routes.start", { line: lineName(legs[0].line) })
-    const name = routeDetails?.route?.[index]
+    const name = displayedRoute?.[index]
     const k = legs.findIndex((leg, i) => i < legs.length - 1 && leg.to === name)
     if (k < 0) return ""
     const next = legs[k + 1]!
@@ -221,7 +226,6 @@ const RoutesInfo = () => {
     submitting.current = true
     setLoading(true)
     setError("")
-    setRouteDetails(null)
     setOptions([])
     setOptionIndex(0)
 
@@ -237,38 +241,27 @@ const RoutesInfo = () => {
     }
 
     try {
-      if (!selectedSource || !selectedDest) {
-        const points = await Promise.all([resolveJourneyInput(from), resolveJourneyInput(to)])
-        const result = (await post("/api/journey", { from: points[0], to: points[1] })) as {
-          options: DoorJourney[]
-          status: string
-        }
-        if (!result.options.length) {
-          setError(result.status === "noStations" ? "door.noStations" : "door.noService")
-          return
-        }
-        setOptions(result.options)
-        setParams({}, { replace: true })
+      const [origin, destination] = await Promise.all([
+        resolveJourneyInput(from, mapsPlaceLabel),
+        resolveJourneyInput(to, mapsPlaceLabel),
+      ])
+      setFrom(origin)
+      setTo(destination)
+      const result = (await post("/api/journey", { from: origin.point, to: destination.point })) as {
+        options: DoorJourney[]
+        status: string
+      }
+      if (!result.options.length) {
+        setError(result.status === "noStations" ? "door.noStations" : "door.noService")
         return
       }
-      const endpoints = { source: selectedSource, destination: selectedDest }
-      const [routeData, fareData] = await Promise.all([post("/api/route", endpoints), post("/api/fare", endpoints)])
-      setRouteDetails({
-        route: routeData.route || [],
-        interchanges: routeData.interchanges || [],
-        instructions: routeData.instructions || [],
-        fare: fareData.fare ?? null,
-        distance: routeData.distance || 0,
-        legs: routeData.legs || [],
-        minutes: routeData.duration_minutes ?? null,
-        through: Boolean(routeData.through_service),
-        nextTrains: routeData.next_trains || null,
-        notOpen: routeData.not_operational || {},
-        geometry: routeData.geometry || [],
-        alternatives: routeData.alternatives || [],
-      })
-      setRecent(saveRecent(selectedSource, selectedDest))
-      setParams({ from: selectedSource, to: selectedDest }, { replace: true })
+      setOptions(result.options)
+      if (selectedSource && selectedDest) {
+        setRecent(saveRecent(selectedSource, selectedDest))
+        setParams({ from: selectedSource, to: selectedDest }, { replace: true })
+      } else {
+        setParams({}, { replace: true })
+      }
     } catch (err) {
       setError(
         err instanceof TypeError
@@ -281,7 +274,7 @@ const RoutesInfo = () => {
       submitting.current = false
       setLoading(false)
     }
-  }, [from, to, selectedSource, selectedDest, setParams])
+  }, [from, to, selectedSource, selectedDest, setParams, mapsPlaceLabel])
 
   // Arriving from the home planner, a shared link or a recent journey: run the search straight away.
   const autoRan = useRef(false)
@@ -307,11 +300,10 @@ const RoutesInfo = () => {
 
   // The journey along the track (station to station if the server sent no geometry).
   const routePolyline = useMemo((): LatLng[] => {
-    if (doorTrip) return doorTrip.geometry
-    if (routeDetails && routeDetails.geometry.length > 1) return routeDetails.geometry
-    if (!routeDetails || !routeDetails.route || Object.keys(stationCoords).length === 0) return []
-    return routeDetails.route.map((station) => stationCoords[station]).filter((coord): coord is LatLng => coord !== undefined)
-  }, [doorTrip, routeDetails, stationCoords])
+    if (!doorTrip) return []
+    if (doorTrip.geometry.length > 1) return doorTrip.geometry
+    return doorTrip.route.map((station) => stationCoords[station]).filter((coord): coord is LatLng => coord !== undefined)
+  }, [doorTrip, stationCoords])
 
   const allMetroLines = useMemo(() => {
     const tracked = lineTracks.filter((l) => lineByName[l.name] && (l.geometry?.length ?? 0) > 1)
@@ -342,8 +334,8 @@ const RoutesInfo = () => {
 
   const routeBounds = useMemo(() => {
     if (!routePolyline || routePolyline.length < 2) return null
-    return L.latLngBounds([...routePolyline, ...(doorTrip?.access?.path ?? []), ...(doorTrip?.egress?.path ?? [])])
-  }, [doorTrip, routePolyline])
+    return L.latLngBounds([...routePolyline, ...(accessGeometry ?? []), ...(egressGeometry ?? [])])
+  }, [accessGeometry, egressGeometry, routePolyline])
 
   return (
     <div className="bg-surface-0 min-h-screen pb-10">
@@ -380,10 +372,7 @@ const RoutesInfo = () => {
               <JourneyLocationInput
                 label={t("common.from")}
                 value={from}
-                onChange={(value) => {
-                  setFrom(value)
-                  clearResults()
-                }}
+                onChange={changeFrom}
                 stations={ALL_STATIONS}
                 disabled={loading}
                 allowFutureStations
@@ -400,10 +389,7 @@ const RoutesInfo = () => {
               <JourneyLocationInput
                 label={t("common.to")}
                 value={to}
-                onChange={(value) => {
-                  setTo(value)
-                  clearResults()
-                }}
+                onChange={changeTo}
                 stations={ALL_STATIONS}
                 disabled={loading}
                 allowFutureStations
@@ -434,114 +420,35 @@ const RoutesInfo = () => {
           </div>
         )}
 
-        {displayedRoute && !loading && (
+        {doorTrip && displayedRoute && !loading && (
           <div ref={resultRef} tabIndex={-1} className="mt-6 space-y-6 outline-none">
-            {doorTrip && <DoorJourneySummary options={options} active={optionIndex} select={setOptionIndex} />}
-            {routeDetails && (
-              <>
-                {/* Route Summary Cards */}
-                <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-                  {[
-                    {
-                      label: t("routes.fare"),
-                      icon: Banknote,
-                      value: routeDetails.fare != null ? `₹${routeDetails.fare}` : "—",
-                      note: Object.values(routeDetails.notOpen).includes("work in progress")
-                        ? t("routes.fareWip")
-                        : t("routes.fareNote"),
-                    },
-                    {
-                      label: t("routes.time"),
-                      icon: Clock,
-                      value: routeDetails.minutes != null ? `≈ ${routeDetails.minutes} ${t("unit.min")}` : "—",
-                      note: t("routes.timeNote"),
-                    },
-                    {
-                      label: t("routes.stations"),
-                      icon: TrainFront,
-                      value: routeDetails.route.length,
-                      note:
-                        typeof routeDetails.distance === "number"
-                          ? `${routeDetails.distance.toFixed(1)} ${t("unit.km")}`
-                          : routeDetails.distance,
-                    },
-                    {
-                      label: t("routes.changes"),
-                      icon: ArrowRightLeft,
-                      value: routeDetails.legs.filter((l, i) => i < routeDetails.legs.length - 1 && !l.stay_on_train).length,
-                      note: (() => {
-                        const changeTrains = routeDetails.legs
-                          .filter((l, i) => i < routeDetails.legs.length - 1 && !l.stay_on_train)
-                          .map((l) => l.to)
-                        if (changeTrains.length)
-                          return t("routes.changeTrains", { stations: changeTrains.map(localName).join(", ") })
-                        return routeDetails.legs.length > 1 ? t("routes.through") : t("routes.sameLine")
-                      })(),
-                    },
-                  ].map(({ label, icon: Icon, value, note }) => (
-                    <div key={label} className="rounded-lg border border-line-200 bg-surface-1 p-4 sm:p-5">
-                      <div className="flex items-center justify-between">
-                        <div className="font-sans text-xs font-medium text-ink-600">{label}</div>
-                        <Icon className="text-ink-600" strokeWidth={1.5} size={18} />
-                      </div>
-                      <div className="mt-1 font-mono text-2xl text-accent tabular-nums">{value}</div>
-                      <div className="mt-1 text-xs text-ink-600">{note}</div>
-                    </div>
+            <DoorJourneySummary options={options} active={optionIndex} select={setOptionIndex}>
+              {selectedSource && selectedDest && (
+                <button
+                  type="button"
+                  onClick={share}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-line-200 bg-surface-1 px-2.5 py-1 text-xs font-semibold text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  {copied ? <Check size={14} className="text-go-600" /> : <Share2 size={14} strokeWidth={1.75} />}
+                  {copied ? t("routes.copied") : t("routes.share")}
+                </button>
+              )}
+            </DoorJourneySummary>
+            {doorTrip.nextTrains ? (
+              <NextTrainsCard data={doorTrip.nextTrains} />
+            ) : selectedSource && selectedDest && doorTrip.availability !== "future" ? (
+              <details className="rounded-lg border border-line-200 bg-surface-1 px-4 py-3 text-sm">
+                <summary className="cursor-pointer font-semibold text-ink-900">{t("routes.freqTitle")}</summary>
+                <ul className="mt-2 space-y-1.5 text-ink-600">
+                  {[...new Set(doorTrip.legs.map((leg) => leg.line))].map((name) => (
+                    <li key={name}>
+                      <span className="font-medium text-ink-900">{lineName(name)}. </span>
+                      {t(LINE_FREQUENCY[lineByName[name]!.id])}
+                    </li>
                   ))}
-                </div>
-
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                  <div className="rounded-lg border border-line-200 bg-surface-1">
-                    <div className="flex items-center justify-between gap-2 border-b border-line-200 bg-surface-0 px-4 py-3">
-                      <h3 className="flex items-center gap-2 font-sans text-sm font-semibold text-ink-900">
-                        <Route size={16} /> {t("routes.how")}
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={share}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-line-200 bg-surface-1 px-2.5 py-1 text-xs font-semibold text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                      >
-                        {copied ? <Check size={14} className="text-go-600" /> : <Share2 size={14} strokeWidth={1.75} />}
-                        {copied ? t("routes.copied") : t("routes.share")}
-                      </button>
-                    </div>
-                    <div className="p-4">
-                      <JourneyLegs legs={routeDetails.legs} />
-                      {routeDetails.alternatives.length > 0 && <OtherRoutes routes={routeDetails.alternatives} />}
-                    </div>
-                  </div>
-                  {Object.values(routeDetails.notOpen).includes("work in progress") ? (
-                    <div className="rounded-lg border border-line-200 border-l-4 border-l-alert-600 bg-surface-1 p-5 text-sm text-ink-900">
-                      <div className="mb-2 flex items-center gap-2 font-semibold">
-                        <Clock size={16} /> {t("status.wip")}
-                      </div>
-                      {t("routes.wipText", {
-                        stations: Object.entries(routeDetails.notOpen)
-                          .filter(([, status]) => status === "work in progress")
-                          .map(([name]) => localName(name))
-                          .join(", "),
-                      })}
-                    </div>
-                  ) : routeDetails.nextTrains ? (
-                    <NextTrainsCard data={routeDetails.nextTrains} />
-                  ) : (
-                    <div className="rounded-lg border border-line-200 bg-surface-1 p-5 text-sm text-ink-600">
-                      <div className="mb-2 flex items-center gap-2 font-semibold text-ink-900">
-                        <Clock size={16} /> {t("routes.freqTitle")}
-                      </div>
-                      <ul className="space-y-1.5">
-                        {[...new Set(routeDetails.legs.map((leg) => leg.line))].map((name) => (
-                          <li key={name}>
-                            <span className="font-medium text-ink-900">{lineName(name)}. </span>
-                            {t(LINE_FREQUENCY[lineByName[name]!.id])}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
+                </ul>
+              </details>
+            ) : null}
 
             {/* Map and Route Display */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -551,6 +458,12 @@ const RoutesInfo = () => {
                   <Map size={16} className="text-ink-900" />
                   <h3 className="font-sans font-semibold text-sm text-ink-900">{t("routes.map")}</h3>
                 </div>
+                {hasWalkingConnection && (
+                  <p className="flex items-center gap-2 border-b border-line-200 px-4 py-2 text-xs text-ink-600">
+                    <span className="w-5 shrink-0 border-t-2 border-dotted border-current" aria-hidden="true" />
+                    {t("door.walkConnector")}
+                  </p>
+                )}
                 <div className="flex-1 w-full relative">
                   {Object.keys(stationCoords).length > 0 && (
                     <MapContainer
@@ -592,14 +505,32 @@ const RoutesInfo = () => {
                         </>
                       )}
 
-                      {[doorTrip?.access?.path, doorTrip?.egress?.path].map(
-                        (path, index) =>
-                          path && (
-                            <Polyline
-                              key={index}
-                              positions={path}
-                              pathOptions={{ color: palette.ink, weight: 3, dashArray: "5 7" }}
-                            />
+                      {[
+                        {
+                          name: t("door.startPin"),
+                          path: accessGeometry,
+                          point: accessGeometry?.[0],
+                          fallback: doorTrip.access?.connection,
+                        },
+                        {
+                          name: t("routes.destination"),
+                          path: egressGeometry,
+                          point: egressGeometry?.at(-1),
+                          fallback: doorTrip.egress?.connection,
+                        },
+                      ].map(
+                        ({ name, path, point, fallback }) =>
+                          path &&
+                          point && (
+                            <Fragment key={name}>
+                              <Polyline
+                                positions={path}
+                                pathOptions={{ color: palette.ink, weight: 3, dashArray: fallback ? "1 7" : "5 7" }}
+                              />
+                              <Marker position={point} title={name} icon={createRingIcon(palette.ink, palette.route, [13, 13])}>
+                                <Tooltip className="station-tooltip">{name}</Tooltip>
+                              </Marker>
+                            </Fragment>
                           ),
                       )}
 
@@ -608,9 +539,7 @@ const RoutesInfo = () => {
                         const isInRoute = displayedRoute.includes(name)
                         const isSource = name === displayedRoute[0]
                         const isDest = name === displayedRoute.at(-1)
-                        const isInterchange = doorTrip
-                          ? doorTrip.trains.slice(1).some((leg) => leg.from === name)
-                          : routeDetails?.interchanges.includes(name)
+                        const isInterchange = doorTrip.trains.slice(1).some((leg) => leg.from === name)
 
                         const stationBorderColor = getStationColor(name)
                         const showPermanentLabel = isSource || isDest || isInterchange
@@ -675,9 +604,7 @@ const RoutesInfo = () => {
                   {displayedRoute.map((station, index) => {
                     const isFirst = index === 0
                     const isLast = index === displayedRoute.length - 1
-                    const isInterchange = doorTrip
-                      ? doorTrip.trains.slice(1).some((leg) => leg.from === station)
-                      : routeDetails?.interchanges.includes(station)
+                    const isInterchange = doorTrip.trains.slice(1).some((leg) => leg.from === station)
                     const note = stationNote(index)
                     const color = getStationColor(station)
                     return (

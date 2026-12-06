@@ -7,6 +7,7 @@ import { API_URL } from "@/lib/api"
 import type { JourneyPoint, PlaceSuggestion } from "@/lib/journey"
 import { stationStatus } from "@/lib/network"
 import { searchJourneyPlaces } from "@/lib/place-search"
+import { normalizeMapsLink } from "@/lib/maps-link"
 
 export type JourneyInputValue = { text: string; point?: JourneyPoint }
 
@@ -14,20 +15,43 @@ export function stationInput(name: string): JourneyInputValue {
   return name ? { text: name, point: { kind: "station", name } } : { text: "" }
 }
 
-const isMapLink = (text: string) =>
-  /^(?:https?:\/\/|(?:maps\.app\.goo\.gl|goo\.gl|maps\.google\.com)\/|(?:www\.)?google\.(?:com|co\.in)\/maps)/i.test(text.trim())
+type MapsPlace = { point: JourneyPoint; name?: string }
+const pendingMapsLinks = new Map<string, Promise<MapsPlace>>()
 
-export async function resolveJourneyInput(value: JourneyInputValue): Promise<JourneyPoint> {
-  if (value.point) return value.point
-  if (!isMapLink(value.text)) throw new Error("door.chooseResult")
-  const response = await fetch(`${API_URL}/api/location/resolve-google-maps`, {
+function resolveMapsLink(url: string): Promise<MapsPlace> {
+  const pending = pendingMapsLinks.get(url)
+  if (pending) return pending
+  const request = fetch(`${API_URL}/api/location/resolve-google-maps`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url: value.text.trim() }),
+    body: JSON.stringify({ url }),
   })
-  if (!response.ok) throw new Error("door.invalidLink")
-  const { latitude, longitude } = await response.json()
-  return { kind: "location", latitude, longitude }
+    .then(async (response): Promise<MapsPlace> => {
+      if (!response.ok) throw new Error("door.invalidLink")
+      const { latitude, longitude, resolved_url } = await response.json()
+      let name: string | undefined
+      try {
+        const slug = new URL(resolved_url).pathname.match(/^\/maps\/place\/([^/]+)/)?.[1]
+        if (slug) name = decodeURIComponent(slug.replaceAll("+", " ")).trim()
+      } catch {
+        // A label is optional for dropped pins and links with invalid URL escapes.
+      }
+      return { point: { kind: "location", latitude, longitude }, name }
+    })
+    .finally(() => pendingMapsLinks.delete(url))
+  pendingMapsLinks.set(url, request)
+  return request
+}
+
+export async function resolveJourneyInput(
+  value: JourneyInputValue,
+  mapsPlaceLabel: string,
+): Promise<JourneyInputValue & { point: JourneyPoint }> {
+  if (value.point) return { text: value.text, point: value.point }
+  const link = normalizeMapsLink(value.text)
+  if (!link) throw new Error("door.chooseResult")
+  const { point, name } = await resolveMapsLink(link)
+  return { text: name || mapsPlaceLabel, point }
 }
 
 type Choice = { label: string; detail: string; point: JourneyPoint }
@@ -53,13 +77,34 @@ export function JourneyLocationInput({
   const [active, setActive] = useState(-1)
   const [locating, setLocating] = useState(false)
   const [locationError, setLocationError] = useState(false)
+  const [failedLink, setFailedLink] = useState<string | null>(null)
+  const [pasteCount, setPasteCount] = useState(0)
   const [search, setSearch] = useState<{ query: string; places: PlaceSuggestion[]; failed: boolean } | null>(null)
   const query = value.text.trim()
-  const link = isMapLink(query)
+  const link = value.point ? null : normalizeMapsLink(query)
   const show = open && !value.point && !link
   const shouldSearch = show && query.length >= 3
   const placeResults = search?.query === query ? search : null
   const activeId = show && active >= 0 ? `${id}-choice-${active}` : undefined
+  const mapsPlaceLabel = t("near.mapsPlace")
+
+  useEffect(() => {
+    if (!link || disabled) return
+    let cancelled = false
+    const timer = setTimeout(() => {
+      resolveMapsLink(link)
+        .then(({ name, point }) => {
+          if (!cancelled) onChange({ text: name || mapsPlaceLabel, point })
+        })
+        .catch(() => {
+          if (!cancelled) setFailedLink(link)
+        })
+    }, 300)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [link, disabled, mapsPlaceLabel, onChange, pasteCount])
 
   useEffect(() => {
     if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" })
@@ -201,7 +246,18 @@ export function JourneyLocationInput({
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
+          onPaste={(event) => {
+            const pastedLink = normalizeMapsLink(event.clipboardData.getData("text/plain"))
+            if (!pastedLink) return
+            event.preventDefault()
+            setFailedLink(null)
+            setPasteCount((count) => count + 1)
+            onChange({ text: pastedLink })
+            setOpen(false)
+            setLocationError(false)
+          }}
           onChange={(event) => {
+            setFailedLink(null)
             onChange({ text: event.target.value })
             setActive(-1)
             setOpen(true)
@@ -224,6 +280,14 @@ export function JourneyLocationInput({
           </button>
         )}
       </div>
+      {link && !disabled && (
+        <p
+          role={failedLink === link ? "alert" : "status"}
+          className={`mt-1.5 text-xs ${failedLink === link ? "text-alert-600" : "text-ink-600"}`}
+        >
+          {t(failedLink === link ? "door.invalidLink" : "door.resolvingLink")}
+        </p>
+      )}
       {locationError && (
         <p role="alert" className="mt-1.5 text-xs text-alert-600">
           {t("door.locationError")}

@@ -8,6 +8,7 @@
  * Maps links: a pasted link often carries its coordinates; if it doesn't, follow redirects
  * (only on allowed hosts) until it does.
  */
+import { isAllowedMapsUrl, normalizeMapsLink } from "@/lib/maps-link"
 import { NETWORK, isOperational } from "./network"
 import { pyRound } from "./rounding"
 
@@ -35,16 +36,6 @@ const ROUTERS: { kind: "walk" | "road"; base: string; profile: string }[] = [
 ]
 const ROUTER_HEADERS = { "User-Agent": "AhmedabadMetroApp/1.0 (nearest-station finder)" }
 
-// Only these hosts are fetched server-side (and every redirect hop is checked against them).
-const ALLOWED_MAPS_HOSTS = new Set([
-  "maps.app.goo.gl",
-  "goo.gl",
-  "maps.google.com",
-  "google.com",
-  "www.google.com",
-  "google.co.in",
-  "www.google.co.in",
-])
 const MAX_REDIRECTS = 5
 const MAPS_HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; AhmedabadMetroBot/1.0)" }
 
@@ -115,16 +106,6 @@ export function extractCoordinatesFromUrl(url: string): Coords | null {
   return null
 }
 
-function isAllowedMapsUrl(url: string): boolean {
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    return false
-  }
-  return (parsed.protocol === "http:" || parsed.protocol === "https:") && ALLOWED_MAPS_HOSTS.has(parsed.hostname)
-}
-
 function urljoin(base: string, target: string): string {
   try {
     return new URL(target, base).toString()
@@ -143,14 +124,9 @@ export type ResolvedMapsLocation = {
 }
 
 export async function resolveGoogleMapsUrl(rawUrl: string): Promise<ResolvedMapsLocation> {
-  let normalized = (rawUrl ?? "").trim()
-  if (!normalized) throw new ValueError("Missing Google Maps URL")
-  if (!normalized.startsWith("http://") && !normalized.startsWith("https://")) {
-    normalized = `https://${normalized}`
-  }
-  if (!isAllowedMapsUrl(normalized)) {
-    throw new ValueError("Please provide a Google Maps link")
-  }
+  if (!rawUrl?.trim()) throw new ValueError("Missing Google Maps URL")
+  const normalized = normalizeMapsLink(rawUrl)
+  if (!normalized) throw new ValueError("Please provide a Google Maps link")
 
   // Coordinates are often already in the pasted link; no request needed.
   let coordinates = extractCoordinatesFromUrl(normalized)

@@ -1,7 +1,16 @@
-import type { DoorJourney, JourneyPoint, TrainLeg, WalkLeg } from "@/lib/journey"
+import { totalTrainTime, type DoorJourney, type JourneyPoint, type TrainLeg, type WalkLeg } from "@/lib/journey"
 import { journeyWalkCandidates, journeyWalkPath, type StationWithCoords } from "./locations"
-import { findRoutes, getFare, isOperational, NETWORK, resolveStation, type Route } from "./network"
-import { istNow, journeyMinutes, LINE_MINUTES, scheduledRide, stayOnTrain } from "./timetable"
+import {
+  calculateRouteDetails,
+  findRoutes,
+  getFare,
+  isOperational,
+  journeyNotOpen,
+  NETWORK,
+  resolveStation,
+  type Route,
+} from "./network"
+import { istNow, journeyMinutes, journeyTrains, LINE_MINUTES, scheduledRide, stayOnTrain, TRANSFER_MINUTES } from "./timetable"
 
 type Candidate = { station: StationWithCoords; walk: WalkLeg | null }
 type RankedJourney = Omit<DoorJourney, "reason">
@@ -36,10 +45,10 @@ function frequentTrain(line: string, station: string, towards: string, ready: nu
   return { departure, arrival: departure + ride, approximate: true, destination: towards }
 }
 
-export function timeMetroRoute(route: Route, arrivalAtStation: number, day: number): TrainLeg[] | null {
+export function timeMetroRoute(route: Route, arrivalAtStation: number | null, day: number): TrainLeg[] | null {
   const stays = stayOnTrain(route.legs)
   const trains: TrainLeg[] = []
-  let readyAt = arrivalAtStation
+  let readyAt = arrivalAtStation ?? 0
   let groupStart = 0
   for (const [index, leg] of route.legs.entries()) {
     if (stays[index]) continue
@@ -49,11 +58,15 @@ export function timeMetroRoute(route: Route, arrivalAtStation: number, day: numb
     const forward = line.stations.indexOf(initial.from) < line.stations.indexOf(initial.to)
     const towards = forward ? line.stations.at(-1)! : line.stations[0]!
     const scheduled = group.some(({ line }) => line === "Yellow Line" || line === "Violet Line")
-    const change = trains.length ? 3 : 0
+    const estimateOnly = arrivalAtStation === null
+    const change = trains.length ? (estimateOnly ? TRANSFER_MINUTES : 3) : 0
+    const ride = journeyMinutes(group)
     const ready = readyAt + change + (trains.length ? 0 : 2)
-    const service = scheduled
-      ? scheduledRide(initial.from, leg.to, ready)
-      : frequentTrain(initial.line, initial.from, towards, ready, day, journeyMinutes(group))
+    const service = estimateOnly
+      ? { departure: readyAt + change, arrival: readyAt + change + ride, approximate: true, destination: towards }
+      : scheduled
+        ? scheduledRide(initial.from, leg.to, ready)
+        : frequentTrain(initial.line, initial.from, towards, ready, day, ride)
     if (!service) return null
     trains.push({
       from: initial.from,
@@ -63,14 +76,56 @@ export function timeMetroRoute(route: Route, arrivalAtStation: number, day: numb
       change,
       wait: service.departure - readyAt - change,
       ride: service.arrival - service.departure,
-      boardsAt: scheduled ? service.departure : null,
-      scheduled,
+      stops: group.reduce((total, leg) => total + leg.stops, 0),
+      boardsAt: estimateOnly ? null : service.departure,
+      arrivesAt: estimateOnly ? null : service.arrival,
+      scheduled: scheduled && !estimateOnly,
       approximate: service.approximate,
     })
     readyAt = service.arrival
     groupStart = index + 1
   }
   return trains
+}
+
+export function planStationJourney(from: string, to: string, now = new Date()): { options: DoorJourney[]; error?: string } {
+  const result = calculateRouteDetails(from, to)
+  if (result.error) return { options: [], error: result.error }
+
+  const time = istNow(now)
+  const start = time.hour * 60 + time.minute
+  const day = new Date(now.getTime() + 330 * 60_000).getUTCDay()
+  const options = [result, ...(result.alternatives ?? [])].map((route): DoorJourney => {
+    const unavailableStops = Object.keys(journeyNotOpen(route))
+    const departures = unavailableStops.length ? null : timeMetroRoute(route, start, day)
+    const trains = departures ?? timeMetroRoute(route, null, day)!
+    const boarding = route.route[0]!
+    const alighting = route.route.at(-1)!
+    const stays = stayOnTrain(route.legs)
+    return {
+      boarding,
+      alighting,
+      trains,
+      unavailableStops,
+      access: null,
+      egress: null,
+      changes: trains.length - 1,
+      total: totalTrainTime(trains),
+      fare: getFare(boarding, alighting),
+      route: route.route,
+      geometry: route.geometry,
+      distance: route.distance,
+      legs: route.legs.map((leg, index) => ({ ...leg, stay_on_train: stays[index] ?? false })),
+      nextTrains: unavailableStops.length ? null : journeyTrains(route.legs, time),
+      availability: unavailableStops.length ? "future" : departures ? undefined : "noDeparture",
+      reason: "alternative",
+    }
+  })
+  options.sort(
+    (a, b) => Number(Boolean(a.availability)) - Number(Boolean(b.availability)) || a.total - b.total || a.changes - b.changes,
+  )
+  options[0]!.reason = "fastest"
+  return { options }
 }
 
 const walking = (journey: RankedJourney) => (journey.access?.minutes ?? 0) + (journey.egress?.minutes ?? 0)
@@ -105,7 +160,7 @@ export async function planDoorJourney(from: JourneyPoint, to: JourneyPoint, now 
         if (route.route.some((station) => !isOperational(station))) continue
         const trains = timeMetroRoute(route, start + (origin.walk?.minutes ?? 0), day)
         if (!trains?.length) continue
-        const metroMinutes = trains.reduce((total, leg) => total + leg.change + leg.wait + leg.ride, 0)
+        const metroMinutes = totalTrainTime(trains)
         choices.push({
           boarding,
           alighting,
@@ -116,7 +171,9 @@ export async function planDoorJourney(from: JourneyPoint, to: JourneyPoint, now 
           changes: trains.length - 1,
           total: metroMinutes + (origin.walk?.minutes ?? 0) + (destination.walk?.minutes ?? 0),
           route: route.route,
+          legs: route.legs,
           geometry: route.geometry,
+          distance: route.distance,
         })
       }
     }
@@ -124,12 +181,18 @@ export async function planDoorJourney(from: JourneyPoint, to: JourneyPoint, now 
 
   const options = rankDoorJourneys(choices)
   const paths = new Map<string, Promise<[number, number][] | null>>()
-  async function withPath(walk: WalkLeg | null, point: JourneyPoint, name: string, reverse: boolean) {
-    if (!walk || walk.estimated || point.kind === "station") return walk
-    const key = `${reverse}:${name}`
-    if (!paths.has(key)) paths.set(key, journeyWalkPath(point.latitude, point.longitude, stations.get(name)!, reverse))
-    const path = await paths.get(key)
-    return path ? { ...walk, path } : walk
+  async function withPath(walk: WalkLeg | null, point: JourneyPoint, name: string, reverse: boolean): Promise<WalkLeg | null> {
+    if (!walk || point.kind === "station") return walk
+    const station = stations.get(name)!
+    if (!walk.estimated) {
+      const key = `${reverse}:${name}`
+      if (!paths.has(key)) paths.set(key, journeyWalkPath(point.latitude, point.longitude, station, reverse))
+      const path = await paths.get(key)
+      if (path && path.length > 1) return { ...walk, path }
+    }
+    const location: [number, number] = [point.latitude, point.longitude]
+    const platform: [number, number] = [station.latitude, station.longitude]
+    return { ...walk, connection: reverse ? [platform, location] : [location, platform] }
   }
   return {
     status: options.length ? ("ok" as const) : ("noService" as const),

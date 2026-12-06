@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { planDoorJourney } from "@/domain/metro/door-journey"
+import { planDoorJourney, planStationJourney } from "@/domain/metro/door-journey"
 import { clientIp, crossSite, errorResponse, jsonBody, ValidationError, validationResponse } from "@/server/http"
 import { store } from "@/server/store"
 
@@ -15,8 +15,13 @@ export async function POST(request: Request) {
   try {
     const parsed = requestSchema.safeParse(await jsonBody(request))
     if (!parsed.success) return errorResponse("Invalid journey endpoints")
-    if (!(await store().hit(`journey:${clientIp(request)}`, 60, 10))) return errorResponse("Too many searches", 429)
     const { from, to } = parsed.data
+    if (from.kind === "station" && to.kind === "station") {
+      const journey = planStationJourney(from.name, to.name)
+      if (journey.error) return errorResponse(journey.error)
+      return NextResponse.json({ ...journey, status: "ok" }, { headers: { "Cache-Control": "no-store" } })
+    }
+    if (!(await store().hit(`journey:${clientIp(request)}`, 60, 10))) return errorResponse("Too many searches", 429)
     return NextResponse.json(await planDoorJourney(from, to), { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
     if (error instanceof ValidationError) return validationResponse(error)

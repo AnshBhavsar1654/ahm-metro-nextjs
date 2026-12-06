@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { planDoorJourney, timeMetroRoute } from "@/domain/metro/door-journey"
+import { planDoorJourney, planStationJourney, timeMetroRoute } from "@/domain/metro/door-journey"
 import * as locations from "@/domain/metro/locations"
 import { findRoutes } from "@/domain/metro/network"
 
@@ -36,5 +36,67 @@ describe("door-to-door metro journeys", () => {
   it("returns no service after the final departure", async () => {
     const trip = await planDoorJourney(station("GNLU"), station("Gift City"), new Date("2026-12-06T16:30:00Z"))
     expect(trip).toEqual({ status: "noService", options: [] })
+  })
+
+  it.each([true, false])(
+    "keeps a final map connection when walking geometry is unavailable (estimate: %s)",
+    async (estimated) => {
+      const coordinates = locations.getStationsWithCoordinates()
+      const boarding = coordinates.find((record) => record.name === "AEC")!
+      const alighting = coordinates.find((record) => record.name === "Kankaria East")!
+      const from = { kind: "location" as const, latitude: 23.077, longitude: 72.59 }
+      const to = { kind: "location" as const, latitude: 23.01, longitude: 72.607 }
+      const access = [
+        [from.latitude, from.longitude],
+        [boarding.latitude, boarding.longitude],
+      ] as [number, number][]
+      vi.spyOn(locations, "journeyWalkCandidates")
+        .mockResolvedValueOnce([{ station: boarding, minutes: 6, km: 0.4, estimated: false }])
+        .mockResolvedValueOnce([{ station: alighting, minutes: 8, km: 0.6, estimated }])
+      vi.spyOn(locations, "journeyWalkPath").mockResolvedValueOnce(access).mockResolvedValueOnce(null)
+
+      const { options } = await planDoorJourney(from, to, new Date("2026-12-07T03:30:00Z"))
+      expect(options[0]?.access?.path).toEqual(access)
+      expect(options[0]?.egress).toMatchObject({
+        connection: [
+          [alighting.latitude, alighting.longitude],
+          [to.latitude, to.longitude],
+        ],
+        estimated,
+      })
+    },
+  )
+
+  it("provides a metro-only itinerary with a transfer for two station endpoints", () => {
+    const { options } = planStationJourney("AEC", "Kankaria East", new Date("2026-12-07T03:30:00Z"))
+    const trip = options[0]!
+    expect(trip).toMatchObject({ access: null, egress: null, changes: 1, fare: 20 })
+    expect(trip.trains).toMatchObject([
+      { from: "AEC", to: "Old High Court" },
+      { from: "Old High Court", to: "Kankaria East" },
+    ])
+    expect(trip.trains[0]!.wait).toBeGreaterThan(0)
+    const [first, second] = trip.trains
+    expect(first).toMatchObject({ approximate: true, boardsAt: expect.any(Number), arrivesAt: expect.any(Number) })
+    expect(second).toMatchObject({ approximate: true, boardsAt: expect.any(Number), arrivesAt: expect.any(Number) })
+    expect(second!.boardsAt).toBe(first!.arrivesAt! + second!.change + second!.wait)
+    expect(second!.arrivesAt).toBe(second!.boardsAt! + second!.ride)
+    expect(first!.stops + second!.stops).toBe(trip.route.length - 1)
+  })
+
+  it("keeps station route previews after service and on future lines", () => {
+    const late = new Date("2026-12-06T16:30:00Z")
+    const afterHours = planStationJourney("GNLU", "Gift City", late).options[0]
+    expect(afterHours).toMatchObject({
+      availability: "noDeparture",
+      access: null,
+      egress: null,
+      trains: [{ wait: 0, boardsAt: null, arrivesAt: null }],
+    })
+    expect(planStationJourney("Koteshwar Road", "Airport", late).options[0]).toMatchObject({
+      availability: "future",
+      fare: null,
+      unavailableStops: expect.arrayContaining(["Airport"]),
+    })
   })
 })

@@ -1,4 +1,19 @@
 import { LINES, type Line, type LineId } from "@/lib/lines"
+import type { Leg } from "@/lib/types"
+
+/** Line used to reach each stop, or the boarding line at the first stop. */
+export function routeStopLines(route: readonly string[], legs: readonly Leg[]): Map<string, string> {
+  const result = new Map<string, string>()
+  for (const { from, to, line } of legs) {
+    const start = route.indexOf(from)
+    const end = route.indexOf(to, start + 1)
+    if (start < 0 || end < 0) continue
+    for (const station of route.slice(start, end + 1)) {
+      if (!result.has(station)) result.set(station, line)
+    }
+  }
+  return result
+}
 
 // Stations of each line in running order. Must match src/data/network.json (tests/frontend-network.test.ts).
 export const LINE_STATIONS: Record<LineId, string[]> = {
