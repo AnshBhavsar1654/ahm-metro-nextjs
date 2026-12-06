@@ -1,8 +1,5 @@
 {
-  "student pass concession": [
-    "Passes, Student and Senior Citizen Concessions, Discounts",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)"
-  ],
+  "student pass concession": ["Passes, Student and Senior Citizen Concessions, Discounts"],
   "xyzzy": [],
   "refund": ["Refunds", "Smart Card (GMRC CSC)", "NCMC (National Common Mobility Card)"],
   "smart card deposit refund": ["Smart Card (GMRC CSC)", "Refunds", "NCMC (National Common Mobility Card)"],
@@ -38,22 +35,19 @@
   ],
   "how can i obtain daily metro pass as student?": [
     "Passes, Student and Senior Citizen Concessions, Discounts",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
-    "Train Frequency and Gandhinagar / GIFT City Train Times"
+    "Train Frequency and Gandhinagar / GIFT City Train Times",
+    "Operating Hours, Timings, First and Last Train"
   ],
-  "is there a monthly pass": [
-    "Passes, Student and Senior Citizen Concessions, Discounts",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)"
-  ],
+  "is there a monthly pass": ["Passes, Student and Senior Citizen Concessions, Discounts"],
   "frequency blue line": [
     "Train Frequency and Gandhinagar / GIFT City Train Times",
     "Network Overview: Lines, Stations and Interchanges",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)"
+    "Stations Not Open Yet (Airport and New Lines)"
   ],
   "airport sabarmati not open": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
-    "Network Overview: Lines, Stations and Interchanges",
-    "Station List by Line, Places Near Stations"
+    "Stations Not Open Yet (Airport and New Lines)",
+    "Station List by Line, Places Near Stations",
+    "Network Overview: Lines, Stations and Interchanges"
   ],
   "wheelchair lift accessibility": [
     "Station Facilities, Accessibility and Parking",
@@ -94,8 +88,8 @@
   "sector 10 to sector 24": ["Station List by Line, Places Near Stations", "Contact, Customer Care, Feedback and Complaints"],
   "gift city": [
     "Train Frequency and Gandhinagar / GIFT City Train Times",
-    "Station List by Line, Places Near Stations",
-    "Network Overview: Lines, Stations and Interchanges"
+    "Network Overview: Lines, Stations and Interchanges",
+    "Station List by Line, Places Near Stations"
   ],
   "Gift City station": [
     "Train Frequency and Gandhinagar / GIFT City Train Times",
@@ -128,8 +122,8 @@
   "નમસ્તે": [],
   "नमस्ते": [],
   "which is the nearest metro station to me": [
+    "Stations Not Open Yet (Airport and New Lines)",
     "Pages on This Website",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
     "Station List by Line, Places Near Stations"
   ],
   "najik nu metro station kyu che": [],
@@ -138,11 +132,11 @@
   "fare from paldi": ["Fares and Ticket Prices", "Station List by Line, Places Near Stations"],
   "route from paldi please": ["Fares and Ticket Prices", "Pages on This Website", "Station List by Line, Places Near Stations"],
   "paldi": ["Station List by Line, Places Near Stations"],
-  "thaltej": ["Station List by Line, Places Near Stations"],
+  "thaltej": [],
   "what time does the metro start": [
     "Penalties, Fines and Time Limits",
-    "Operating Hours, Timings, First and Last Train",
-    "Train Frequency and Gandhinagar / GIFT City Train Times"
+    "Train Frequency and Gandhinagar / GIFT City Train Times",
+    "Operating Hours, Timings, First and Last Train"
   ],
   "how long from paldi to vastral gam": [
     "Station List by Line, Places Near Stations",
@@ -160,7 +154,7 @@
     "Fares and Ticket Prices"
   ],
   "how do I reach the airport by metro?": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
+    "Stations Not Open Yet (Airport and New Lines)",
     "Network Overview: Lines, Stations and Interchanges",
     "Station List by Line, Places Near Stations"
   ],
@@ -175,33 +169,33 @@
     "Fares and Ticket Prices"
   ],
   "fare from paldi to sabarmati": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
     "Station List by Line, Places Near Stations",
+    "Stations Not Open Yet (Airport and New Lines)",
     "Fares and Ticket Prices"
   ],
   "route from aec to motera stadium": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
+    "Station List by Line, Places Near Stations",
     "Fares and Ticket Prices",
-    "Station List by Line, Places Near Stations"
+    "Operating Hours, Timings, First and Last Train"
   ],
   "fare from vadaj to airport": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
+    "Stations Not Open Yet (Airport and New Lines)",
     "Station List by Line, Places Near Stations",
     "Network Overview: Lines, Stations and Interchanges"
   ],
   "route from paldi to airport": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
+    "Stations Not Open Yet (Airport and New Lines)",
     "Station List by Line, Places Near Stations",
     "Fares and Ticket Prices"
   ],
   "gift city to shahpur gandhinagar": [
     "Train Frequency and Gandhinagar / GIFT City Train Times",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
+    "Stations Not Open Yet (Airport and New Lines)",
     "Station List by Line, Places Near Stations"
   ],
   "fare from paldi to shahpur": [
+    "Stations Not Open Yet (Airport and New Lines)",
     "Station List by Line, Places Near Stations",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
     "Fares and Ticket Prices"
   ],
   "kya fare hai paldi se vadaj tak": [
@@ -232,8 +226,8 @@
   ],
   "interchange between red and blue line": [
     "Network Overview: Lines, Stations and Interchanges",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
-    "Train Frequency and Gandhinagar / GIFT City Train Times"
+    "Train Frequency and Gandhinagar / GIFT City Train Times",
+    "Station List by Line, Places Near Stations"
   ],
   "ticket price old high court to kalupur": [
     "Station List by Line, Places Near Stations",
@@ -259,12 +253,12 @@
   "c6 road to gu": [
     "Station List by Line, Places Near Stations",
     "Network Overview: Lines, Stations and Interchanges",
-    "Train Frequency and Gandhinagar / GIFT City Train Times"
+    "Stations Not Open Yet (Airport and New Lines)"
   ],
   "commerce six roads to sp stadium fare": [
     "Station List by Line, Places Near Stations",
     "Fares and Ticket Prices",
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)"
+    "Stations Not Open Yet (Airport and New Lines)"
   ],
   "dholakua circle to raysan": ["Station List by Line, Places Near Stations"],
   "info city to sachivalaya route": [
@@ -299,7 +293,7 @@
     "Train Frequency and Gandhinagar / GIFT City Train Times",
     "Smart Card (GMRC CSC)"
   ],
-  "is the metro open now": ["Stations Not Open Yet (Airport, Sabarmati, New Lines)", "NCMC (National Common Mobility Card)"],
+  "is the metro open now": ["Stations Not Open Yet (Airport and New Lines)", "NCMC (National Common Mobility Card)"],
   "what is the luggage limit": ["Luggage, Food, Pets and Prohibited Items", "Penalties, Fines and Time Limits"],
   "What is the luggage limit?": ["Luggage, Food, Pets and Prohibited Items", "Penalties, Fines and Time Limits"],
   "can I take my bicycle on the train": [
@@ -324,28 +318,28 @@
   "सेक्टर 10A से सेक्टर 24 किराया": ["Station List by Line, Places Near Stations"],
   "એરપોર્ટ સુધી ભાડું": [],
   "गिफ्ट सिटी से शाहपुर (गांधीनगर)": [],
-  "motera stadum to aec": ["Stations Not Open Yet (Airport, Sabarmati, New Lines)", "Station List by Line, Places Near Stations"],
+  "motera stadum to aec": ["Station List by Line, Places Near Stations"],
   "vastrl gam to thaltej": [
-    "Station List by Line, Places Near Stations",
     "Fares and Ticket Prices",
+    "Station List by Line, Places Near Stations",
     "Train Frequency and Gandhinagar / GIFT City Train Times"
   ],
   "gandhigram to vijaynagr": ["Station List by Line, Places Near Stations"],
   "usmanpura": ["Station List by Line, Places Near Stations"],
   "ranip to sabarmati railway station": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
     "Station List by Line, Places Near Stations",
+    "Stations Not Open Yet (Airport and New Lines)",
     "Network Overview: Lines, Stations and Interchanges"
   ],
   "rabari colony to apparel park fare please": [
-    "Station List by Line, Places Near Stations",
     "Station Facilities, Accessibility and Parking",
+    "Station List by Line, Places Near Stations",
     "Lost and Found"
   ],
   "koteshwar to koteshwar mandir": [
     "Station List by Line, Places Near Stations",
     "Train Frequency and Gandhinagar / GIFT City Train Times",
-    "Network Overview: Lines, Stations and Interchanges"
+    "Stations Not Open Yet (Airport and New Lines)"
   ],
   "PDEU to GIFT city how much": [
     "Station List by Line, Places Near Stations",
@@ -360,10 +354,10 @@
   "akshardham to juna sachivalaya and then to mahatma mandir": [
     "Station List by Line, Places Near Stations",
     "Train Frequency and Gandhinagar / GIFT City Train Times",
-    "Fares and Ticket Prices"
+    "Stations Not Open Yet (Airport and New Lines)"
   ],
-  "AEC": ["Stations Not Open Yet (Airport, Sabarmati, New Lines)"],
-  "aec station": ["Stations Not Open Yet (Airport, Sabarmati, New Lines)", "Station List by Line, Places Near Stations"],
+  "AEC": ["Station List by Line, Places Near Stations"],
+  "aec station": ["Station List by Line, Places Near Stations"],
   "એઈસી": [],
   "एईसी": [],
   "APMC": ["Train Frequency and Gandhinagar / GIFT City Train Times"],
@@ -371,12 +365,12 @@
   "એપીએમસી": [],
   "एपीएमसी": [],
   "Airport": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
+    "Stations Not Open Yet (Airport and New Lines)",
     "Network Overview: Lines, Stations and Interchanges",
     "Station List by Line, Places Near Stations"
   ],
   "airport station": [
-    "Stations Not Open Yet (Airport, Sabarmati, New Lines)",
+    "Stations Not Open Yet (Airport and New Lines)",
     "Network Overview: Lines, Stations and Interchanges",
     "Station List by Line, Places Near Stations"
   ],

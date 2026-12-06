@@ -68,12 +68,11 @@ export const LINE_STATIONS: Record<LineId, string[]> = {
 }
 
 // Stations that aren't open (must match the Status column in data/Location.xlsx). Everything else is operational.
-// "wip": not open yet (Sabarmati, and the two lines being built). Routes are shown, but no trains stop and there
+// "wip": not open yet (the two lines being built). Routes are shown, but no trains stop and there
 // are no fares yet. "construction" (can't be a journey's start or end) is supported but no station uses it now.
 export type StationStatus = "operational" | "wip" | "construction"
 
 export const STATION_STATUS: Record<string, StationStatus> = {
-  Sabarmati: "wip",
   ...Object.fromEntries([...LINE_STATIONS.pink.slice(1), ...LINE_STATIONS.lightblue.slice(1)].map((s) => [s, "wip"])),
 }
 export const stationStatus = (station: string): StationStatus => STATION_STATUS[station] || "operational"

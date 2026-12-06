@@ -83,7 +83,6 @@ export function stationDepartures(station: string, now: StationTime = istNow()) 
   const name = resolveStation(station)
   if (!name) return { error: "Unknown station" }
   if (!isOperational(name)) {
-    // trains pass Sabarmati without stopping; new lines aren't running yet
     return { station: name, status: stationStatus(name), directions: [], source: null }
   }
   return departures(name, now) ?? { station: name, status: "operational", directions: [], source: null }

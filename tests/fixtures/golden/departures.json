@@ -1237,9 +1237,53 @@
   },
   "Sabarmati": {
     "station": "Sabarmati",
-    "status": "work in progress",
-    "directions": [],
-    "source": null
+    "directions": [
+      {
+        "towards": "Mahatma Mandir / GIFT City",
+        "trains": [
+          {
+            "time": "10:42",
+            "destination": "Mahatma Mandir",
+            "approx": true
+          },
+          {
+            "time": "11:06",
+            "destination": "Mahatma Mandir",
+            "approx": true
+          },
+          {
+            "time": "11:30",
+            "destination": "Mahatma Mandir",
+            "approx": true
+          }
+        ],
+        "first": "06:50",
+        "last": "21:15"
+      },
+      {
+        "towards": "APMC",
+        "trains": [
+          {
+            "time": "10:44",
+            "destination": "APMC",
+            "approx": true
+          },
+          {
+            "time": "10:52",
+            "destination": "APMC",
+            "approx": true
+          },
+          {
+            "time": "11:17",
+            "destination": "APMC",
+            "approx": true
+          }
+        ],
+        "first": "07:30",
+        "last": "21:52"
+      }
+    ],
+    "source": "GMRC timetable w.e.f. 18 May 2026"
   },
   "Sabarmati Railway Station": {
     "station": "Sabarmati Railway Station",

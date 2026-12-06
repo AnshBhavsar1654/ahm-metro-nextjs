@@ -277,7 +277,7 @@
     "stations": ["Paldi", "Sabarmati"],
     "intent": "fare",
     "normalised": "fare from paldi to sabarmati",
-    "rules": "Sabarmati isn't open yet (work in progress), so trains don't stop there and no fare has been published."
+    "rules": "Fare from Paldi to Sabarmati: ₹15.\nAbout 10.8 km, 10 stations, roughly 20 min. No line change needed."
   },
   "route from aec to motera stadium": {
     "language": "en",
@@ -4939,21 +4939,21 @@
     "stations": ["Ghee Kanta", "Sabarmati"],
     "intent": "fare",
     "normalised": "ghee kanta se sabarmati kiraya kitna hai",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "घीकांटा से साबरमती तक का किराया ₹15 है।\nदूरी लगभग 11.2 किमी, 10 स्टेशन, लगभग 27 मिनट। ओल्ड हाईकोर्ट पर लाइन बदलनी होगी।"
   },
   "ઘીકાંટાથી સાબરમતી ભાડું કેટલું?": {
     "language": "gu",
     "stations": ["Ghee Kanta", "Sabarmati"],
     "intent": "fare",
     "normalised": "ઘિકાંટાથિ સાબરમતિ ભાડું કેટલું",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "ઘીકાંટાથી સાબરમતી સુધીનું ભાડું ₹15 છે.\nઅંતર લગભગ 11.2 કિમી, 10 સ્ટેશન, આશરે 27 મિનિટ. ઓલ્ડ હાઈકોર્ટ પર લાઇન બદલવી પડશે."
   },
   "घीकांटा से साबरमती का किराया": {
     "language": "hi",
     "stations": ["Ghee Kanta", "Sabarmati"],
     "intent": "fare",
     "normalised": "घिकांटा से साबरमति का किराया",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "घीकांटा से साबरमती तक का किराया ₹15 है।\nदूरी लगभग 11.2 किमी, 10 स्टेशन, लगभग 27 मिनट। ओल्ड हाईकोर्ट पर लाइन बदलनी होगी।"
   },
   "ghee kanta to sector-16": {
     "language": "en",
@@ -6220,21 +6220,21 @@
     "stations": ["Juna Koba", "Sabarmati"],
     "intent": "route",
     "normalised": "juna koba to sabarmati",
-    "rules": "Juna Koba to Sabarmati.\n1. Yellow Line: Juna Koba to Koteshwar Road (5 stops)\n2. Red Line: Koteshwar Road to Sabarmati (2 stops)\nPart of this journey isn't open yet (work in progress): trains don't stop there yet and no fare has been published.\nThrough trains run all the way, so you can stay on board (times on /schedule).\nAbout 8.2 km, 8 stations, roughly 16 min."
+    "rules": "Juna Koba to Sabarmati, fare ₹15.\n1. Yellow Line: Juna Koba to Koteshwar Road (5 stops)\n2. Red Line: Koteshwar Road to Sabarmati (2 stops)\nThrough trains run all the way, so you can stay on board (times on /schedule).\nAbout 8.2 km, 8 stations, roughly 16 min."
   },
   "જૂના કોબાથી સાબરમતી કેવી રીતે જવું": {
     "language": "gu",
     "stations": ["Juna Koba", "Sabarmati"],
     "intent": "route",
     "normalised": "જુના કોબાથિ સાબરમતિ કેવિ રિતે જવું",
-    "rules": "જૂના કોબાથી સાબરમતી.\n1. પીળી લાઇન: જૂના કોબાથી કોટેશ્વર રોડ (5 સ્ટોપ)\n2. લાલ લાઇન: કોટેશ્વર રોડથી સાબરમતી (2 સ્ટોપ)\nઆ મુસાફરીનો ભાગ હજુ ખુલ્યો નથી (કામ ચાલુ છે): ત્યાં હજુ ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી.\nસીધી ટ્રેન આખા રૂટ પર જાય છે, ટ્રેન બદલવાની જરૂર નથી (સમય /schedule પર).\nઅંતર લગભગ 8.2 કિમી, 8 સ્ટેશન, આશરે 16 મિનિટ."
+    "rules": "જૂના કોબાથી સાબરમતી, ભાડું ₹15.\n1. પીળી લાઇન: જૂના કોબાથી કોટેશ્વર રોડ (5 સ્ટોપ)\n2. લાલ લાઇન: કોટેશ્વર રોડથી સાબરમતી (2 સ્ટોપ)\nસીધી ટ્રેન આખા રૂટ પર જાય છે, ટ્રેન બદલવાની જરૂર નથી (સમય /schedule પર).\nઅંતર લગભગ 8.2 કિમી, 8 સ્ટેશન, આશરે 16 મિનિટ."
   },
   "जूना कोबा से साबरमती कैसे जाएं": {
     "language": "hi",
     "stations": ["Juna Koba", "Sabarmati"],
     "intent": "route",
     "normalised": "जुना कोबा से साबरमति कैसे जाएं",
-    "rules": "जूना कोबा से साबरमती।\n1. पीली लाइन: जूना कोबा से कोटेश्वर रोड (5 स्टॉप)\n2. लाल लाइन: कोटेश्वर रोड से साबरमती (2 स्टॉप)\nइस यात्रा का कुछ हिस्सा अभी खुला नहीं है (काम जारी है): वहाँ अभी ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।\nसीधी ट्रेन पूरे रूट पर जाती है, ट्रेन बदलने की जरूरत नहीं (समय /schedule पर)।\nदूरी लगभग 8.2 किमी, 8 स्टेशन, लगभग 16 मिनट।"
+    "rules": "जूना कोबा से साबरमती, किराया ₹15।\n1. पीली लाइन: जूना कोबा से कोटेश्वर रोड (5 स्टॉप)\n2. लाल लाइन: कोटेश्वर रोड से साबरमती (2 स्टॉप)\nसीधी ट्रेन पूरे रूट पर जाती है, ट्रेन बदलने की जरूरत नहीं (समय /schedule पर)।\nदूरी लगभग 8.2 किमी, 8 स्टेशन, लगभग 16 मिनट।"
   },
   "fare from juna koba to sector-16": {
     "language": "en",
@@ -7501,21 +7501,21 @@
     "stations": ["Koteshwar Road", "Sabarmati"],
     "intent": "fare",
     "normalised": "fare from koteshwar road to sabarmati",
-    "rules": "Sabarmati isn't open yet (work in progress), so trains don't stop there and no fare has been published."
+    "rules": "Fare from Koteshwar Road to Sabarmati: ₹5.\nAbout 2.3 km, 3 stations, roughly 5 min. No line change needed."
   },
   "કોટેશ્વર રોડથી સાબરમતી ભાડું કેટલું?": {
     "language": "gu",
     "stations": ["Koteshwar Road", "Sabarmati"],
     "intent": "fare",
     "normalised": "કોટેશ્વર રોડથિ સાબરમતિ ભાડું કેટલું",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "કોટેશ્વર રોડથી સાબરમતી સુધીનું ભાડું ₹5 છે.\nઅંતર લગભગ 2.3 કિમી, 3 સ્ટેશન, આશરે 5 મિનિટ. લાઇન બદલવાની જરૂર નથી."
   },
   "कोटेश्वर रोड से साबरमती का किराया": {
     "language": "hi",
     "stations": ["Koteshwar Road", "Sabarmati"],
     "intent": "fare",
     "normalised": "कोटेश्वर रोड से साबरमति का किराया",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "कोटेश्वर रोड से साबरमती तक का किराया ₹5 है।\nदूरी लगभग 2.3 किमी, 3 स्टेशन, लगभग 5 मिनट। लाइन बदलने की जरूरत नहीं।"
   },
   "route from koteshwar road to sector-16": {
     "language": "en",
@@ -8782,21 +8782,21 @@
     "stations": ["Paldi", "Sabarmati"],
     "intent": "route",
     "normalised": "route from paldi to sabarmati",
-    "rules": "Paldi to Sabarmati.\n1. Red Line: Paldi to Sabarmati (9 stops)\nPart of this journey isn't open yet (work in progress): trains don't stop there yet and no fare has been published.\nAbout 10.8 km, 10 stations, roughly 20 min."
+    "rules": "Paldi to Sabarmati, fare ₹15.\n1. Red Line: Paldi to Sabarmati (9 stops)\nAbout 10.8 km, 10 stations, roughly 20 min."
   },
   "પાલડીથી સાબરમતી કેવી રીતે જવું": {
     "language": "gu",
     "stations": ["Paldi", "Sabarmati"],
     "intent": "route",
     "normalised": "પાલડિથિ સાબરમતિ કેવિ રિતે જવું",
-    "rules": "પાલડીથી સાબરમતી.\n1. લાલ લાઇન: પાલડીથી સાબરમતી (9 સ્ટોપ)\nઆ મુસાફરીનો ભાગ હજુ ખુલ્યો નથી (કામ ચાલુ છે): ત્યાં હજુ ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી.\nઅંતર લગભગ 10.8 કિમી, 10 સ્ટેશન, આશરે 20 મિનિટ."
+    "rules": "પાલડીથી સાબરમતી, ભાડું ₹15.\n1. લાલ લાઇન: પાલડીથી સાબરમતી (9 સ્ટોપ)\nઅંતર લગભગ 10.8 કિમી, 10 સ્ટેશન, આશરે 20 મિનિટ."
   },
   "पालडी से साबरमती कैसे जाएं": {
     "language": "hi",
     "stations": ["Paldi", "Sabarmati"],
     "intent": "route",
     "normalised": "पालडि से साबरमति कैसे जाएं",
-    "rules": "पालडी से साबरमती।\n1. लाल लाइन: पालडी से साबरमती (9 स्टॉप)\nइस यात्रा का कुछ हिस्सा अभी खुला नहीं है (काम जारी है): वहाँ अभी ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।\nदूरी लगभग 10.8 किमी, 10 स्टेशन, लगभग 20 मिनट।"
+    "rules": "पालडी से साबरमती, किराया ₹15।\n1. लाल लाइन: पालडी से साबरमती (9 स्टॉप)\nदूरी लगभग 10.8 किमी, 10 स्टेशन, लगभग 20 मिनट।"
   },
   "paldi thi sector-16 bhadu ketlu": {
     "language": "gu",
@@ -9958,168 +9958,168 @@
     "stations": ["Sabarmati", "Apparel Park"],
     "intent": "fare",
     "normalised": "sabarmati thi apparel park bhadu ketlu",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "સાબરમતીથી એપેરલ પાર્ક સુધીનું ભાડું ₹20 છે.\nઅંતર લગભગ 16.3 કિમી, 13 સ્ટેશન, આશરે 36 મિનિટ. ઓલ્ડ હાઈકોર્ટ પર લાઇન બદલવી પડશે."
   },
   "સાબરમતીથી એપેરલ પાર્ક કેવી રીતે જવું": {
     "language": "gu",
     "stations": ["Sabarmati", "Apparel Park"],
     "intent": "route",
     "normalised": "સાબરમતિથિ એપેરલ પાર્ક કેવિ રિતે જવું",
-    "rules": "સાબરમતીથી એપેરલ પાર્ક.\n1. લાલ લાઇન: સાબરમતીથી ઓલ્ડ હાઈકોર્ટ (7 સ્ટોપ)\n2. વાદળી લાઇન: ઓલ્ડ હાઈકોર્ટથી એપેરલ પાર્ક (5 સ્ટોપ)\nઆ મુસાફરીનો ભાગ હજુ ખુલ્યો નથી (કામ ચાલુ છે): ત્યાં હજુ ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી.\nઅંતર લગભગ 16.3 કિમી, 13 સ્ટેશન, આશરે 36 મિનિટ."
+    "rules": "સાબરમતીથી એપેરલ પાર્ક, ભાડું ₹20.\n1. લાલ લાઇન: સાબરમતીથી ઓલ્ડ હાઈકોર્ટ (7 સ્ટોપ)\n2. વાદળી લાઇન: ઓલ્ડ હાઈકોર્ટથી એપેરલ પાર્ક (5 સ્ટોપ)\nઅંતર લગભગ 16.3 કિમી, 13 સ્ટેશન, આશરે 36 મિનિટ."
   },
   "साबरमती से अपैरल पार्क कैसे जाएं": {
     "language": "hi",
     "stations": ["Sabarmati", "Apparel Park"],
     "intent": "route",
     "normalised": "साबरमति से अपैरल पार्क कैसे जाएं",
-    "rules": "साबरमती से अपैरल पार्क।\n1. लाल लाइन: साबरमती से ओल्ड हाईकोर्ट (7 स्टॉप)\n2. नीली लाइन: ओल्ड हाईकोर्ट से अपैरल पार्क (5 स्टॉप)\nइस यात्रा का कुछ हिस्सा अभी खुला नहीं है (काम जारी है): वहाँ अभी ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।\nदूरी लगभग 16.3 किमी, 13 स्टेशन, लगभग 36 मिनट।"
+    "rules": "साबरमती से अपैरल पार्क, किराया ₹20।\n1. लाल लाइन: साबरमती से ओल्ड हाईकोर्ट (7 स्टॉप)\n2. नीली लाइन: ओल्ड हाईकोर्ट से अपैरल पार्क (5 स्टॉप)\nदूरी लगभग 16.3 किमी, 13 स्टेशन, लगभग 36 मिनट।"
   },
   "sabarmati se gandhigram kiraya kitna hai": {
     "language": "hi",
     "stations": ["Sabarmati", "Gandhigram"],
     "intent": "fare",
     "normalised": "sabarmati se gandhigram kiraya kitna hai",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "साबरमती से गांधीग्राम तक का किराया ₹15 है।\nदूरी लगभग 9.5 किमी, 9 स्टेशन, लगभग 18 मिनट। लाइन बदलने की जरूरत नहीं।"
   },
   "સાબરમતીથી ગાંધીગ્રામ ભાડું કેટલું?": {
     "language": "gu",
     "stations": ["Sabarmati", "Gandhigram"],
     "intent": "fare",
     "normalised": "સાબરમતિથિ ગાંધિગ્રામ ભાડું કેટલું",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "સાબરમતીથી ગાંધીગ્રામ સુધીનું ભાડું ₹15 છે.\nઅંતર લગભગ 9.5 કિમી, 9 સ્ટેશન, આશરે 18 મિનિટ. લાઇન બદલવાની જરૂર નથી."
   },
   "साबरमती से गांधीग्राम का किराया": {
     "language": "hi",
     "stations": ["Sabarmati", "Gandhigram"],
     "intent": "fare",
     "normalised": "साबरमति से गांधिग्राम का किराया",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "साबरमती से गांधीग्राम तक का किराया ₹15 है।\nदूरी लगभग 9.5 किमी, 9 स्टेशन, लगभग 18 मिनट। लाइन बदलने की जरूरत नहीं।"
   },
   "sabarmati to jivraj park": {
     "language": "en",
     "stations": ["Sabarmati", "Jivraj Park"],
     "intent": "route",
     "normalised": "sabarmati to jivraj park",
-    "rules": "Sabarmati to Jivraj Park.\n1. Red Line: Sabarmati to Jivraj Park (12 stops)\nPart of this journey isn't open yet (work in progress): trains don't stop there yet and no fare has been published.\nAbout 14.5 km, 13 stations, roughly 27 min."
+    "rules": "Sabarmati to Jivraj Park, fare ₹20.\n1. Red Line: Sabarmati to Jivraj Park (12 stops)\nAbout 14.5 km, 13 stations, roughly 27 min."
   },
   "સાબરમતીથી જીવરાજ પાર્ક કેવી રીતે જવું": {
     "language": "gu",
     "stations": ["Sabarmati", "Jivraj Park"],
     "intent": "route",
     "normalised": "સાબરમતિથિ જિવરાજ પાર્ક કેવિ રિતે જવું",
-    "rules": "સાબરમતીથી જીવરાજ પાર્ક.\n1. લાલ લાઇન: સાબરમતીથી જીવરાજ પાર્ક (12 સ્ટોપ)\nઆ મુસાફરીનો ભાગ હજુ ખુલ્યો નથી (કામ ચાલુ છે): ત્યાં હજુ ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી.\nઅંતર લગભગ 14.5 કિમી, 13 સ્ટેશન, આશરે 27 મિનિટ."
+    "rules": "સાબરમતીથી જીવરાજ પાર્ક, ભાડું ₹20.\n1. લાલ લાઇન: સાબરમતીથી જીવરાજ પાર્ક (12 સ્ટોપ)\nઅંતર લગભગ 14.5 કિમી, 13 સ્ટેશન, આશરે 27 મિનિટ."
   },
   "साबरमती से जीवराज पार्क कैसे जाएं": {
     "language": "hi",
     "stations": ["Sabarmati", "Jivraj Park"],
     "intent": "route",
     "normalised": "साबरमति से जिवराज पार्क कैसे जाएं",
-    "rules": "साबरमती से जीवराज पार्क।\n1. लाल लाइन: साबरमती से जीवराज पार्क (12 स्टॉप)\nइस यात्रा का कुछ हिस्सा अभी खुला नहीं है (काम जारी है): वहाँ अभी ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।\nदूरी लगभग 14.5 किमी, 13 स्टेशन, लगभग 27 मिनट।"
+    "rules": "साबरमती से जीवराज पार्क, किराया ₹20।\n1. लाल लाइन: साबरमती से जीवराज पार्क (12 स्टॉप)\nदूरी लगभग 14.5 किमी, 13 स्टेशन, लगभग 27 मिनट।"
   },
   "fare from sabarmati to koteshwar prachin mandir": {
     "language": "en",
     "stations": ["Sabarmati", "Koteshwar Prachin Mandir"],
     "intent": "fare",
     "normalised": "fare from sabarmati to koteshwar prachin mandir",
-    "rules": "Sabarmati isn't open yet (work in progress), so trains don't stop there and no fare has been published."
+    "rules": "Koteshwar Prachin Mandir isn't open yet (work in progress), so trains don't stop there and no fare has been published."
   },
   "સાબરમતીથી કોટેશ્વર પ્રાચીન મંદિર ભાડું કેટલું?": {
     "language": "gu",
     "stations": ["Sabarmati", "Koteshwar Prachin Mandir"],
     "intent": "fare",
     "normalised": "સાબરમતિથિ કોટેશ્વર પ્રાચિન મંદિર ભાડું કેટલું",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "કોટેશ્વર પ્રાચીન મંદિર હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
   },
   "साबरमती से कोटेश्वर प्राचीन मंदिर का किराया": {
     "language": "hi",
     "stations": ["Sabarmati", "Koteshwar Prachin Mandir"],
     "intent": "fare",
     "normalised": "साबरमति से कोटेश्वर प्राचिन मंदिर का किराया",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "कोटेश्वर प्राचीन मंदिर अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
   },
   "route from sabarmati to pdeu": {
     "language": "en",
     "stations": ["Sabarmati", "PDEU"],
     "intent": "route",
     "normalised": "route from sabarmati to pdeu",
-    "rules": "Sabarmati to PDEU.\n1. Red Line: Sabarmati to Koteshwar Road (2 stops)\n2. Yellow Line: Koteshwar Road to GNLU (7 stops)\n3. Violet Line: GNLU to PDEU (1 stop)\nPart of this journey isn't open yet (work in progress): trains don't stop there yet and no fare has been published.\nThrough trains run all the way, so you can stay on board (times on /schedule).\nAbout 11.6 km, 11 stations, roughly 24 min."
+    "rules": "Sabarmati to PDEU, fare ₹15.\n1. Red Line: Sabarmati to Koteshwar Road (2 stops)\n2. Yellow Line: Koteshwar Road to GNLU (7 stops)\n3. Violet Line: GNLU to PDEU (1 stop)\nThrough trains run all the way, so you can stay on board (times on /schedule).\nAbout 11.6 km, 11 stations, roughly 24 min."
   },
   "સાબરમતીથી પીડીઈયુ કેવી રીતે જવું": {
     "language": "gu",
     "stations": ["Sabarmati", "PDEU"],
     "intent": "route",
     "normalised": "સાબરમતિથિ પિડિઇયુ કેવિ રિતે જવું",
-    "rules": "સાબરમતીથી પીડીઈયુ.\n1. લાલ લાઇન: સાબરમતીથી કોટેશ્વર રોડ (2 સ્ટોપ)\n2. પીળી લાઇન: કોટેશ્વર રોડથી જીએનએલયુ (7 સ્ટોપ)\n3. જાંબલી લાઇન: જીએનએલયુથી પીડીઈયુ (1 સ્ટોપ)\nઆ મુસાફરીનો ભાગ હજુ ખુલ્યો નથી (કામ ચાલુ છે): ત્યાં હજુ ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી.\nસીધી ટ્રેન આખા રૂટ પર જાય છે, ટ્રેન બદલવાની જરૂર નથી (સમય /schedule પર).\nઅંતર લગભગ 11.6 કિમી, 11 સ્ટેશન, આશરે 24 મિનિટ."
+    "rules": "સાબરમતીથી પીડીઈયુ, ભાડું ₹15.\n1. લાલ લાઇન: સાબરમતીથી કોટેશ્વર રોડ (2 સ્ટોપ)\n2. પીળી લાઇન: કોટેશ્વર રોડથી જીએનએલયુ (7 સ્ટોપ)\n3. જાંબલી લાઇન: જીએનએલયુથી પીડીઈયુ (1 સ્ટોપ)\nસીધી ટ્રેન આખા રૂટ પર જાય છે, ટ્રેન બદલવાની જરૂર નથી (સમય /schedule પર).\nઅંતર લગભગ 11.6 કિમી, 11 સ્ટેશન, આશરે 24 મિનિટ."
   },
   "साबरमती से पीडीईयू कैसे जाएं": {
     "language": "hi",
     "stations": ["Sabarmati", "PDEU"],
     "intent": "route",
     "normalised": "साबरमति से पिडिइयु कैसे जाएं",
-    "rules": "साबरमती से पीडीईयू।\n1. लाल लाइन: साबरमती से कोटेश्वर रोड (2 स्टॉप)\n2. पीली लाइन: कोटेश्वर रोड से जीएनएलयू (7 स्टॉप)\n3. बैंगनी लाइन: जीएनएलयू से पीडीईयू (1 स्टॉप)\nइस यात्रा का कुछ हिस्सा अभी खुला नहीं है (काम जारी है): वहाँ अभी ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।\nसीधी ट्रेन पूरे रूट पर जाती है, ट्रेन बदलने की जरूरत नहीं (समय /schedule पर)।\nदूरी लगभग 11.6 किमी, 11 स्टेशन, लगभग 24 मिनट।"
+    "rules": "साबरमती से पीडीईयू, किराया ₹15।\n1. लाल लाइन: साबरमती से कोटेश्वर रोड (2 स्टॉप)\n2. पीली लाइन: कोटेश्वर रोड से जीएनएलयू (7 स्टॉप)\n3. बैंगनी लाइन: जीएनएलयू से पीडीईयू (1 स्टॉप)\nसीधी ट्रेन पूरे रूट पर जाती है, ट्रेन बदलने की जरूरत नहीं (समय /schedule पर)।\nदूरी लगभग 11.6 किमी, 11 स्टेशन, लगभग 24 मिनट।"
   },
   "sabarmati thi sp stadium bhadu ketlu": {
     "language": "gu",
     "stations": ["Sabarmati", "SP Stadium"],
     "intent": "fare",
     "normalised": "sabarmati thi sp stadium bhadu ketlu",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "સાબરમતીથી એસપી સ્ટેડિયમ સુધીનું ભાડું ₹15 છે.\nઅંતર લગભગ 9 કિમી, 9 સ્ટેશન, આશરે 23 મિનિટ. ઓલ્ડ હાઈકોર્ટ પર લાઇન બદલવી પડશે."
   },
   "સાબરમતીથી એસપી સ્ટેડિયમ ભાડું કેટલું?": {
     "language": "gu",
     "stations": ["Sabarmati", "SP Stadium"],
     "intent": "fare",
     "normalised": "સાબરમતિથિ એસપિ સ્ટેડિયમ ભાડું કેટલું",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "સાબરમતીથી એસપી સ્ટેડિયમ સુધીનું ભાડું ₹15 છે.\nઅંતર લગભગ 9 કિમી, 9 સ્ટેશન, આશરે 23 મિનિટ. ઓલ્ડ હાઈકોર્ટ પર લાઇન બદલવી પડશે."
   },
   "साबरमती से एसपी स्टेडियम का किराया": {
     "language": "hi",
     "stations": ["Sabarmati", "SP Stadium"],
     "intent": "fare",
     "normalised": "साबरमति से एसपि स्टेडियम का किराया",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "साबरमती से एसपी स्टेडियम तक का किराया ₹15 है।\nदूरी लगभग 9 किमी, 9 स्टेशन, लगभग 23 मिनट। ओल्ड हाईकोर्ट पर लाइन बदलनी होगी।"
   },
   "sabarmati se sector-16 kiraya kitna hai": {
     "language": "hi",
     "stations": ["Sabarmati", "Sector-16"],
     "intent": "fare",
     "normalised": "sabarmati se sector 16 kiraya kitna hai",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "साबरमती से सेक्टर 16 तक का किराया ₹25 है।\nदूरी लगभग 22 किमी, 20 स्टेशन, लगभग 44 मिनट। कोटेश्वर रोड पर लाइन बदलनी होगी।"
   },
   "સાબરમતીથી સેક્ટર 16 કેવી રીતે જવું": {
     "language": "gu",
     "stations": ["Sabarmati", "Sector-16"],
     "intent": "route",
     "normalised": "સાબરમતિથિ સેક્ટર 16 કેવિ રિતે જવું",
-    "rules": "સાબરમતીથી સેક્ટર 16.\n1. લાલ લાઇન: સાબરમતીથી કોટેશ્વર રોડ (2 સ્ટોપ)\n2. પીળી લાઇન: કોટેશ્વર રોડથી સેક્ટર 16 (17 સ્ટોપ)\nઆ મુસાફરીનો ભાગ હજુ ખુલ્યો નથી (કામ ચાલુ છે): ત્યાં હજુ ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી.\nસીધી ટ્રેન આખા રૂટ પર જાય છે, ટ્રેન બદલવાની જરૂર નથી (સમય /schedule પર).\nઅંતર લગભગ 22 કિમી, 20 સ્ટેશન, આશરે 44 મિનિટ."
+    "rules": "સાબરમતીથી સેક્ટર 16, ભાડું ₹25.\n1. લાલ લાઇન: સાબરમતીથી કોટેશ્વર રોડ (2 સ્ટોપ)\n2. પીળી લાઇન: કોટેશ્વર રોડથી સેક્ટર 16 (17 સ્ટોપ)\nસીધી ટ્રેન આખા રૂટ પર જાય છે, ટ્રેન બદલવાની જરૂર નથી (સમય /schedule પર).\nઅંતર લગભગ 22 કિમી, 20 સ્ટેશન, આશરે 44 મિનિટ."
   },
   "साबरमती से सेक्टर 16 कैसे जाएं": {
     "language": "hi",
     "stations": ["Sabarmati", "Sector-16"],
     "intent": "route",
     "normalised": "साबरमति से सेक्टर 16 कैसे जाएं",
-    "rules": "साबरमती से सेक्टर 16।\n1. लाल लाइन: साबरमती से कोटेश्वर रोड (2 स्टॉप)\n2. पीली लाइन: कोटेश्वर रोड से सेक्टर 16 (17 स्टॉप)\nइस यात्रा का कुछ हिस्सा अभी खुला नहीं है (काम जारी है): वहाँ अभी ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।\nसीधी ट्रेन पूरे रूट पर जाती है, ट्रेन बदलने की जरूरत नहीं (समय /schedule पर)।\nदूरी लगभग 22 किमी, 20 स्टेशन, लगभग 44 मिनट।"
+    "rules": "साबरमती से सेक्टर 16, किराया ₹25।\n1. लाल लाइन: साबरमती से कोटेश्वर रोड (2 स्टॉप)\n2. पीली लाइन: कोटेश्वर रोड से सेक्टर 16 (17 स्टॉप)\nसीधी ट्रेन पूरे रूट पर जाती है, ट्रेन बदलने की जरूरत नहीं (समय /schedule पर)।\nदूरी लगभग 22 किमी, 20 स्टेशन, लगभग 44 मिनट।"
   },
   "sabarmati to thaltej gam": {
     "language": "en",
     "stations": ["Sabarmati", "Thaltej Gam"],
     "intent": "route",
     "normalised": "sabarmati to thaltej gam",
-    "rules": "Sabarmati to Thaltej Gam.\n1. Red Line: Sabarmati to Old High Court (7 stops)\n2. Blue Line: Old High Court to Thaltej Gam (7 stops)\nPart of this journey isn't open yet (work in progress): trains don't stop there yet and no fare has been published.\nAbout 14.9 km, 15 stations, roughly 36 min."
+    "rules": "Sabarmati to Thaltej Gam, fare ₹20.\n1. Red Line: Sabarmati to Old High Court (7 stops)\n2. Blue Line: Old High Court to Thaltej Gam (7 stops)\nAbout 14.9 km, 15 stations, roughly 36 min."
   },
   "સાબરમતીથી થલતેજ ગામ ભાડું કેટલું?": {
     "language": "gu",
     "stations": ["Sabarmati", "Thaltej Gam"],
     "intent": "fare",
     "normalised": "સાબરમતિથિ થલતેજ ગામ ભાડું કેટલું",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "સાબરમતીથી થલતેજ ગામ સુધીનું ભાડું ₹20 છે.\nઅંતર લગભગ 14.9 કિમી, 15 સ્ટેશન, આશરે 36 મિનિટ. ઓલ્ડ હાઈકોર્ટ પર લાઇન બદલવી પડશે."
   },
   "साबरमती से थलतेज गाम का किराया": {
     "language": "hi",
     "stations": ["Sabarmati", "Thaltej Gam"],
     "intent": "fare",
     "normalised": "साबरमति से थलतेज गाम का किराया",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "साबरमती से थलतेज गाम तक का किराया ₹20 है।\nदूरी लगभग 14.9 किमी, 15 स्टेशन, लगभग 36 मिनट। ओल्ड हाईकोर्ट पर लाइन बदलनी होगी।"
   },
   "fare from sabarmati railway station to aec": {
     "language": "en",
@@ -12079,21 +12079,21 @@
     "stations": ["Shreyas", "Sabarmati"],
     "intent": "fare",
     "normalised": "shreyas se sabarmati kiraya kitna hai",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "श्रेयस से साबरमती तक का किराया ₹15 है।\nदूरी लगभग 12.3 किमी, 11 स्टेशन, लगभग 23 मिनट। लाइन बदलने की जरूरत नहीं।"
   },
   "શ્રેયસથી સાબરમતી ભાડું કેટલું?": {
     "language": "gu",
     "stations": ["Shreyas", "Sabarmati"],
     "intent": "fare",
     "normalised": "શ્રેયસથિ સાબરમતિ ભાડું કેટલું",
-    "rules": "સાબરમતી હજુ ખુલ્યું નથી (કામ ચાલુ છે), તેથી ત્યાં ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી."
+    "rules": "શ્રેયસથી સાબરમતી સુધીનું ભાડું ₹15 છે.\nઅંતર લગભગ 12.3 કિમી, 11 સ્ટેશન, આશરે 23 મિનિટ. લાઇન બદલવાની જરૂર નથી."
   },
   "श्रेयस से साबरमती का किराया": {
     "language": "hi",
     "stations": ["Shreyas", "Sabarmati"],
     "intent": "fare",
     "normalised": "श्रेयस से साबरमति का किराया",
-    "rules": "साबरमती अभी खुला नहीं है (काम जारी है), इसलिए वहाँ ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।"
+    "rules": "श्रेयस से साबरमती तक का किराया ₹15 है।\nदूरी लगभग 12.3 किमी, 11 स्टेशन, लगभग 23 मिनट। लाइन बदलने की जरूरत नहीं।"
   },
   "shreyas to sector-16": {
     "language": "en",
@@ -13360,21 +13360,21 @@
     "stations": ["Vastral Gam", "Sabarmati"],
     "intent": "route",
     "normalised": "vastral gam to sabarmati",
-    "rules": "Vastral Gam to Sabarmati.\n1. Blue Line: Vastral Gam to Old High Court (10 stops)\n2. Red Line: Old High Court to Sabarmati (7 stops)\nPart of this journey isn't open yet (work in progress): trains don't stop there yet and no fare has been published.\nAbout 21.6 km, 18 stations, roughly 51 min."
+    "rules": "Vastral Gam to Sabarmati, fare ₹25.\n1. Blue Line: Vastral Gam to Old High Court (10 stops)\n2. Red Line: Old High Court to Sabarmati (7 stops)\nAbout 21.6 km, 18 stations, roughly 51 min."
   },
   "વસ્ત્રાલ ગામથી સાબરમતી કેવી રીતે જવું": {
     "language": "gu",
     "stations": ["Vastral Gam", "Sabarmati"],
     "intent": "route",
     "normalised": "વસ્ત્રાલ ગામથિ સાબરમતિ કેવિ રિતે જવું",
-    "rules": "વસ્ત્રાલ ગામથી સાબરમતી.\n1. વાદળી લાઇન: વસ્ત્રાલ ગામથી ઓલ્ડ હાઈકોર્ટ (10 સ્ટોપ)\n2. લાલ લાઇન: ઓલ્ડ હાઈકોર્ટથી સાબરમતી (7 સ્ટોપ)\nઆ મુસાફરીનો ભાગ હજુ ખુલ્યો નથી (કામ ચાલુ છે): ત્યાં હજુ ટ્રેનો રોકાતી નથી અને ભાડું જાહેર થયું નથી.\nઅંતર લગભગ 21.6 કિમી, 18 સ્ટેશન, આશરે 51 મિનિટ."
+    "rules": "વસ્ત્રાલ ગામથી સાબરમતી, ભાડું ₹25.\n1. વાદળી લાઇન: વસ્ત્રાલ ગામથી ઓલ્ડ હાઈકોર્ટ (10 સ્ટોપ)\n2. લાલ લાઇન: ઓલ્ડ હાઈકોર્ટથી સાબરમતી (7 સ્ટોપ)\nઅંતર લગભગ 21.6 કિમી, 18 સ્ટેશન, આશરે 51 મિનિટ."
   },
   "वस्त्राल गाम से साबरमती कैसे जाएं": {
     "language": "hi",
     "stations": ["Vastral Gam", "Sabarmati"],
     "intent": "route",
     "normalised": "वस्त्राल गाम से साबरमति कैसे जाएं",
-    "rules": "वस्त्राल गाम से साबरमती।\n1. नीली लाइन: वस्त्राल गाम से ओल्ड हाईकोर्ट (10 स्टॉप)\n2. लाल लाइन: ओल्ड हाईकोर्ट से साबरमती (7 स्टॉप)\nइस यात्रा का कुछ हिस्सा अभी खुला नहीं है (काम जारी है): वहाँ अभी ट्रेनें नहीं रुकतीं और किराया घोषित नहीं हुआ है।\nदूरी लगभग 21.6 किमी, 18 स्टेशन, लगभग 51 मिनट।"
+    "rules": "वस्त्राल गाम से साबरमती, किराया ₹25।\n1. नीली लाइन: वस्त्राल गाम से ओल्ड हाईकोर्ट (10 स्टॉप)\n2. लाल लाइन: ओल्ड हाईकोर्ट से साबरमती (7 स्टॉप)\nदूरी लगभग 21.6 किमी, 18 स्टेशन, लगभग 51 मिनट।"
   },
   "fare from vastral gam to sector-16": {
     "language": "en",

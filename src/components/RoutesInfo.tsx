@@ -11,6 +11,7 @@ import { useSearchParams } from "@/lib/router"
 import { Route, TrainFront, Banknote, Map, ArrowRightLeft, Clock, Share2, Check, History } from "lucide-react"
 import PageHeader from "./PageHeader"
 import BaseTiles from "./BaseTiles"
+import RouteTrain from "./RouteTrain"
 import { RouteDetailsSkeleton } from "./Skeleton"
 import { API_URL } from "@/lib/api"
 import { LINES, lineColor, type Line } from "@/lib/lines"
@@ -94,7 +95,7 @@ const RoutesInfo = () => {
   const [copied, setCopied] = useState(false)
   const { theme } = useTheme()
   const { t, station: localName, stationOption, line: lineName } = useI18n()
-  // Errors are translation keys, optionally with a station: "routes.closedEnd|Sabarmati".
+  // Errors are translation keys, optionally followed by a station name after a pipe.
   const showError = (e: string) => {
     const [key = "", name = ""] = String(e).split("|")
     return t(key, { station: localName(name) })
@@ -105,8 +106,6 @@ const RoutesInfo = () => {
   const [routeDetails, setRouteDetails] = useState<Journey | null>(null)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const [animatedPos, setAnimatedPos] = useState<LatLng | null>(null)
-  const animationRafIdRef = useRef<number | null>(null)
 
   const getStationColor = (stationName: string) => {
     for (const [lineName, stationList] of Object.entries(metroLines)) {
@@ -297,80 +296,6 @@ const RoutesInfo = () => {
   const routeBounds = useMemo(() => {
     if (!routePolyline || routePolyline.length < 2) return null
     return L.latLngBounds(routePolyline.map(([lat, lng]) => L.latLng(lat, lng)))
-  }, [routePolyline])
-
-  const animatedIcon = useMemo(() => {
-    return L.divIcon({
-      className: "route-anim-marker",
-      html: `<div style="width:16px;height:16px;border-radius:9999px;background:${palette.route};border:3px solid ${palette.fill};box-shadow:0 2px 4px rgba(0,0,0,0.3);"></div>`,
-      iconSize: [16, 16],
-      iconAnchor: [8, 8],
-    })
-  }, [palette])
-
-  useEffect(() => {
-    if (!routePolyline || routePolyline.length < 2) {
-      setAnimatedPos(null)
-      return
-    }
-
-    if (animationRafIdRef.current) {
-      cancelAnimationFrame(animationRafIdRef.current)
-      animationRafIdRef.current = null
-    }
-
-    const points = routePolyline.map(([lat, lng]) => L.latLng(lat, lng))
-    const segLens: number[] = []
-    let total = 0
-    for (let i = 0; i < points.length - 1; i++) {
-      const len = points[i]!.distanceTo(points[i + 1]!)
-      segLens.push(len)
-      total += len
-    }
-    if (total <= 0) {
-      setAnimatedPos(routePolyline[0]!)
-      return
-    }
-
-    const durationMs = Math.min(14000, Math.max(6500, total / 2))
-    const startTs = performance.now()
-
-    const step = (ts: number) => {
-      const t = Math.min(1, (ts - startTs) / durationMs)
-      const targetDist = t * total
-
-      let walked = 0
-      let idx = 0
-      while (idx < segLens.length && walked + segLens[idx]! < targetDist) {
-        walked += segLens[idx]!
-        idx++
-      }
-
-      if (idx >= segLens.length) {
-        setAnimatedPos(routePolyline[routePolyline.length - 1]!)
-        return
-      }
-
-      const segT = segLens[idx] === 0 ? 0 : (targetDist - walked) / segLens[idx]!
-      const a = points[idx]!
-      const b = points[idx + 1]!
-      const lat = a.lat + (b.lat - a.lat) * segT
-      const lng = a.lng + (b.lng - a.lng) * segT
-      setAnimatedPos([lat, lng])
-
-      if (t < 1) {
-        animationRafIdRef.current = requestAnimationFrame(step)
-      }
-    }
-
-    animationRafIdRef.current = requestAnimationFrame(step)
-
-    return () => {
-      if (animationRafIdRef.current) {
-        cancelAnimationFrame(animationRafIdRef.current)
-        animationRafIdRef.current = null
-      }
-    }
   }, [routePolyline])
 
   return (
@@ -639,11 +564,8 @@ const RoutesInfo = () => {
                               opacity: 0.8,
                             }}
                           />
+                          <RouteTrain path={routePolyline} />
                         </>
-                      )}
-
-                      {animatedPos && (
-                        <Marker position={animatedPos} icon={animatedIcon} interactive={false} zIndexOffset={1000} />
                       )}
 
                       {/* All stations */}

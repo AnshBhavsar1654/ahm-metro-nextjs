@@ -5443,9 +5443,7 @@
     "duration_minutes": 2,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "AEC|Sabarmati Railway Station": {
@@ -15995,9 +15993,7 @@
     "duration_minutes": 30,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "APMC|Sabarmati Railway Station": {
@@ -26501,8 +26497,7 @@
       "Sardarnagar": "work in progress",
       "Sabarmati River": "work in progress",
       "Koteshwar Prachin Mandir": "work in progress",
-      "Ashram Road": "work in progress",
-      "Sabarmati": "work in progress"
+      "Ashram Road": "work in progress"
     },
     "alternatives": []
   },
@@ -39238,9 +39233,7 @@
       "last": "21:10",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Akshardham|Sabarmati Railway Station": {
@@ -52132,9 +52125,7 @@
     "duration_minutes": 39,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Amraivadi|Sabarmati Railway Station": {
@@ -64632,9 +64623,7 @@
     "duration_minutes": 36,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Apparel Park|Sabarmati Railway Station": {
@@ -74622,8 +74611,7 @@
     "through_service": false,
     "next_trains": null,
     "not_operational": {
-      "Ashram Road": "work in progress",
-      "Sabarmati": "work in progress"
+      "Ashram Road": "work in progress"
     },
     "alternatives": []
   },
@@ -84118,9 +84106,7 @@
     "duration_minutes": 25,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Commerce Six Road|Sabarmati Railway Station": {
@@ -95097,9 +95083,7 @@
       "last": "21:23",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Dholakuva Circle|Sabarmati Railway Station": {
@@ -106634,9 +106618,7 @@
     "duration_minutes": 31,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Doordarshan Kendra|Sabarmati Railway Station": {
@@ -119223,8 +119205,7 @@
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
     "not_operational": {
-      "GIFT City House": "work in progress",
-      "Sabarmati": "work in progress"
+      "GIFT City House": "work in progress"
     },
     "alternatives": []
   },
@@ -130339,9 +130320,7 @@
       "last": "21:31",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "GNLU|Sabarmati Railway Station": {
@@ -139701,9 +139680,7 @@
     "duration_minutes": 18,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Gandhigram|Sabarmati Railway Station": {
@@ -149243,9 +149220,7 @@
     "duration_minutes": 27,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Ghee Kanta|Sabarmati Railway Station": {
@@ -160458,9 +160433,7 @@
       "last": "19:13",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Gift City|Sabarmati Railway Station": {
@@ -173704,8 +173677,7 @@
     },
     "not_operational": {
       "Gujarat Biotechnology University": "work in progress",
-      "GIFT City House": "work in progress",
-      "Sabarmati": "work in progress"
+      "GIFT City House": "work in progress"
     },
     "alternatives": []
   },
@@ -185341,9 +185313,7 @@
     "duration_minutes": 27,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Gujarat University|Sabarmati Railway Station": {
@@ -196171,9 +196141,7 @@
     "duration_minutes": 29,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Gurukul Road|Sabarmati Railway Station": {
@@ -207945,9 +207913,7 @@
       "last": "21:20",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Infocity|Sabarmati Railway Station": {
@@ -219311,9 +219277,7 @@
     "duration_minutes": 27,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Jivraj Park|Sabarmati Railway Station": {
@@ -229709,9 +229673,7 @@
       "last": "21:36",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Juna Koba|Sabarmati Railway Station": {
@@ -242989,9 +242951,7 @@
       "last": "21:07",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Juna Sachivalaya|Sabarmati Railway Station": {
@@ -254542,9 +254502,7 @@
     "duration_minutes": 30,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Kalupur Railway Station|Sabarmati Railway Station": {
@@ -265761,9 +265719,7 @@
     "duration_minutes": 33,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Kankaria East|Sabarmati Railway Station": {
@@ -275994,9 +275950,7 @@
       "last": "21:38",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Koba Circle|Sabarmati Railway Station": {
@@ -285846,9 +285800,7 @@
       "last": "21:33",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Koba Gam|Sabarmati Railway Station": {
@@ -295197,8 +295149,7 @@
     "next_trains": null,
     "not_operational": {
       "Koteshwar Prachin Mandir": "work in progress",
-      "Ashram Road": "work in progress",
-      "Sabarmati": "work in progress"
+      "Ashram Road": "work in progress"
     },
     "alternatives": []
   },
@@ -303534,9 +303485,7 @@
     "duration_minutes": 5,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Koteshwar Road|Sabarmati Railway Station": {
@@ -316962,9 +316911,7 @@
       "last": "21:00",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Mahatma Mandir|Sabarmati Railway Station": {
@@ -327312,9 +327259,7 @@
     "duration_minutes": 2,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Motera Stadium|Sabarmati Railway Station": {
@@ -336330,9 +336275,7 @@
       "last": "21:40",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Narmada Canal|Sabarmati Railway Station": {
@@ -349269,9 +349212,7 @@
     "duration_minutes": 48,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Nirant Cross Road|Sabarmati Railway Station": {
@@ -359755,9 +359696,7 @@
     "duration_minutes": 16,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Old High Court|Sabarmati Railway Station": {
@@ -370020,9 +369959,7 @@
       "last": "19:16",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "PDEU|Sabarmati Railway Station": {
@@ -380242,9 +380179,7 @@
     "duration_minutes": 20,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Paldi|Sabarmati Railway Station": {
@@ -392429,9 +392364,7 @@
     "duration_minutes": 42,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Rabari Colony|Sabarmati Railway Station": {
@@ -404003,9 +403936,7 @@
     "duration_minutes": 25,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Rajivnagar|Sabarmati Railway Station": {
@@ -414860,9 +414791,7 @@
       "last": "21:26",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Randesan|Sabarmati Railway Station": {
@@ -423974,9 +423903,7 @@
     "duration_minutes": 7,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Ranip|Sabarmati Railway Station": {
@@ -433692,9 +433619,7 @@
       "last": "21:28",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Raysan|Sabarmati Railway Station": {
@@ -443425,9 +443350,7 @@
     "duration_minutes": 23,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "SP Stadium|Sabarmati Railway Station": {
@@ -446710,9 +446633,7 @@
     "duration_minutes": 2,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|APMC": {
@@ -446863,9 +446784,7 @@
     "duration_minutes": 30,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Airport": {
@@ -446935,7 +446854,6 @@
     "through_service": false,
     "next_trains": null,
     "not_operational": {
-      "Sabarmati": "work in progress",
       "Ashram Road": "work in progress",
       "Koteshwar Prachin Mandir": "work in progress",
       "Sabarmati River": "work in progress",
@@ -447150,9 +447068,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Amraivadi": {
@@ -447338,9 +447254,7 @@
     "duration_minutes": 39,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Apparel Park": {
@@ -447514,9 +447428,7 @@
     "duration_minutes": 36,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Ashram Road": {
@@ -447569,7 +447481,6 @@
     "through_service": false,
     "next_trains": null,
     "not_operational": {
-      "Sabarmati": "work in progress",
       "Ashram Road": "work in progress"
     },
     "alternatives": []
@@ -447694,9 +447605,7 @@
     "duration_minutes": 25,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Dholakuva Circle": {
@@ -447853,9 +447762,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Doordarshan Kendra": {
@@ -448009,9 +447916,7 @@
     "duration_minutes": 31,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|GIFT City House": {
@@ -448193,7 +448098,6 @@
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
     "not_operational": {
-      "Sabarmati": "work in progress",
       "GIFT City House": "work in progress"
     },
     "alternatives": []
@@ -448322,9 +448226,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Gandhigram": {
@@ -448426,9 +448328,7 @@
     "duration_minutes": 18,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Ghee Kanta": {
@@ -448552,9 +448452,7 @@
     "duration_minutes": 27,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Gift City": {
@@ -448715,9 +448613,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Gujarat Biotechnology University": {
@@ -448911,7 +448807,6 @@
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
     "not_operational": {
-      "Sabarmati": "work in progress",
       "GIFT City House": "work in progress",
       "Gujarat Biotechnology University": "work in progress"
     },
@@ -449047,9 +448942,7 @@
     "duration_minutes": 27,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Gurukul Road": {
@@ -449191,9 +449084,7 @@
     "duration_minutes": 29,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Infocity": {
@@ -449364,9 +449255,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Jivraj Park": {
@@ -449510,9 +449399,7 @@
     "duration_minutes": 27,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Juna Koba": {
@@ -449627,9 +449514,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Juna Sachivalaya": {
@@ -449849,9 +449734,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Kalupur Railway Station": {
@@ -449993,9 +449876,7 @@
     "duration_minutes": 30,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Kankaria East": {
@@ -450153,9 +450034,7 @@
     "duration_minutes": 33,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Koba Circle": {
@@ -450258,9 +450137,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Koba Gam": {
@@ -450382,9 +450259,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Koteshwar Prachin Mandir": {
@@ -450439,7 +450314,6 @@
     "through_service": false,
     "next_trains": null,
     "not_operational": {
-      "Sabarmati": "work in progress",
       "Ashram Road": "work in progress",
       "Koteshwar Prachin Mandir": "work in progress"
     },
@@ -450481,9 +450355,7 @@
     "duration_minutes": 5,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Mahatma Mandir": {
@@ -450722,9 +450594,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Motera Stadium": {
@@ -450755,9 +450625,7 @@
     "duration_minutes": 2,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Narmada Canal": {
@@ -450848,9 +450716,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Nirant Cross Road": {
@@ -451065,9 +450931,7 @@
     "duration_minutes": 48,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Old High Court": {
@@ -451153,9 +451017,7 @@
     "duration_minutes": 16,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|PDEU": {
@@ -451300,9 +451162,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Paldi": {
@@ -451419,9 +451279,7 @@
     "duration_minutes": 20,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Rabari Colony": {
@@ -451614,9 +451472,7 @@
     "duration_minutes": 42,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Rajivnagar": {
@@ -451749,9 +451605,7 @@
     "duration_minutes": 25,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Randesan": {
@@ -451895,9 +451749,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Ranip": {
@@ -451947,9 +451799,7 @@
     "duration_minutes": 7,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Raysan": {
@@ -452084,9 +451934,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|SP Stadium": {
@@ -452200,9 +452048,7 @@
     "duration_minutes": 23,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Sabarmati Railway Station": {
@@ -452243,9 +452089,7 @@
     "duration_minutes": 4,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Sabarmati River": {
@@ -452302,7 +452146,6 @@
     "through_service": false,
     "next_trains": null,
     "not_operational": {
-      "Sabarmati": "work in progress",
       "Ashram Road": "work in progress",
       "Koteshwar Prachin Mandir": "work in progress",
       "Sabarmati River": "work in progress"
@@ -452510,9 +452353,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Sardarnagar": {
@@ -452579,7 +452420,6 @@
     "through_service": false,
     "next_trains": null,
     "not_operational": {
-      "Sabarmati": "work in progress",
       "Ashram Road": "work in progress",
       "Koteshwar Prachin Mandir": "work in progress",
       "Sabarmati River": "work in progress",
@@ -452766,9 +452606,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Sector-10A": {
@@ -452962,9 +452800,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Sector-16": {
@@ -453189,9 +453025,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Sector-24": {
@@ -453421,9 +453255,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Shahpur": {
@@ -453537,9 +453369,7 @@
     "duration_minutes": 24,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Shahpur (Gandhinagar)": {
@@ -453740,7 +453570,6 @@
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
     "not_operational": {
-      "Sabarmati": "work in progress",
       "GIFT City House": "work in progress",
       "Gujarat Biotechnology University": "work in progress",
       "Shahpur (Gandhinagar)": "work in progress"
@@ -453870,9 +453699,7 @@
     "duration_minutes": 23,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Tapovan Circle": {
@@ -453959,9 +453786,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Thaltej": {
@@ -454124,9 +453949,7 @@
     "duration_minutes": 34,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Thaltej Gam": {
@@ -454297,9 +454120,7 @@
     "duration_minutes": 36,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Usmanpura": {
@@ -454379,9 +454200,7 @@
     "duration_minutes": 14,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Vadaj": {
@@ -454436,9 +454255,7 @@
     "duration_minutes": 9,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Vastral": {
@@ -454644,9 +454461,7 @@
     "duration_minutes": 45,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Vastral Gam": {
@@ -454872,9 +454687,7 @@
     "duration_minutes": 51,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Vijaynagar": {
@@ -454942,9 +454755,7 @@
     "duration_minutes": 11,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati|Vishvakarma College": {
@@ -455026,9 +454837,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati Railway Station|AEC": {
@@ -460550,9 +460359,7 @@
     "duration_minutes": 4,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sabarmati Railway Station|Sabarmati River": {
@@ -469463,8 +469270,7 @@
     "not_operational": {
       "Sabarmati River": "work in progress",
       "Koteshwar Prachin Mandir": "work in progress",
-      "Ashram Road": "work in progress",
-      "Sabarmati": "work in progress"
+      "Ashram Road": "work in progress"
     },
     "alternatives": []
   },
@@ -481858,9 +481664,7 @@
       "last": "21:12",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sachivalaya|Sabarmati Railway Station": {
@@ -492397,8 +492201,7 @@
       "Sardarnagar": "work in progress",
       "Sabarmati River": "work in progress",
       "Koteshwar Prachin Mandir": "work in progress",
-      "Ashram Road": "work in progress",
-      "Sabarmati": "work in progress"
+      "Ashram Road": "work in progress"
     },
     "alternatives": []
   },
@@ -504039,9 +503842,7 @@
       "last": "21:17",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sector-1|Sabarmati Railway Station": {
@@ -516928,9 +516729,7 @@
       "last": "21:15",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sector-10A|Sabarmati Railway Station": {
@@ -531203,9 +531002,7 @@
       "last": "21:05",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sector-16|Sabarmati Railway Station": {
@@ -546147,9 +545944,7 @@
       "last": "21:02",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Sector-24|Sabarmati Railway Station": {
@@ -556984,9 +556779,7 @@
     "duration_minutes": 24,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Shahpur|Sabarmati Railway Station": {
@@ -569801,8 +569594,7 @@
     "not_operational": {
       "Shahpur (Gandhinagar)": "work in progress",
       "Gujarat Biotechnology University": "work in progress",
-      "GIFT City House": "work in progress",
-      "Sabarmati": "work in progress"
+      "GIFT City House": "work in progress"
     },
     "alternatives": []
   },
@@ -581440,9 +581232,7 @@
     "duration_minutes": 23,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Shreyas|Sabarmati Railway Station": {
@@ -591207,9 +590997,7 @@
       "last": "21:42",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Tapovan Circle|Sabarmati Railway Station": {
@@ -602551,9 +602339,7 @@
     "duration_minutes": 34,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Thaltej|Sabarmati Railway Station": {
@@ -615128,9 +614914,7 @@
     "duration_minutes": 36,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Thaltej Gam|Sabarmati Railway Station": {
@@ -624985,9 +624769,7 @@
     "duration_minutes": 14,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Usmanpura|Sabarmati Railway Station": {
@@ -633454,9 +633236,7 @@
     "duration_minutes": 9,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Vadaj|Sabarmati Railway Station": {
@@ -645621,9 +645401,7 @@
     "duration_minutes": 45,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Vastral|Sabarmati Railway Station": {
@@ -660514,9 +660292,7 @@
     "duration_minutes": 51,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Vastral Gam|Sabarmati Railway Station": {
@@ -671223,9 +670999,7 @@
     "duration_minutes": 11,
     "through_service": false,
     "next_trains": null,
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Vijaynagar|Sabarmati Railway Station": {
@@ -680306,9 +680080,7 @@
       "last": "21:45",
       "source": "GMRC timetable w.e.f. 18 May 2026"
     },
-    "not_operational": {
-      "Sabarmati": "work in progress"
-    },
+    "not_operational": {},
     "alternatives": []
   },
   "Vishvakarma College|Sabarmati Railway Station": {

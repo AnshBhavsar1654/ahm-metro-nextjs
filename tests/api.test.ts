@@ -73,16 +73,18 @@ describe("metro endpoints", () => {
     expect(fares).toContainEqual({ station: "Airport", fare: null }) // work in progress: no fare published yet
   })
 
-  it("treats Sabarmati as work in progress", async () => {
-    const res = await route(post("/api/route", { source: "Paldi", destination: "Sabarmati" }))
-    expect(((await res.json()) as { not_operational: unknown }).not_operational).toEqual({ Sabarmati: "work in progress" })
-    expect(await (await fare(post("/api/fare", { source: "Sabarmati", destination: "Paldi" }))).json()).toEqual({ fare: null })
+  it("serves Sabarmati and Sabarmati Railway Station as separate open stops", async () => {
+    const res = await route(post("/api/route", { source: "Ranip", destination: "Motera Stadium" }))
+    expect(await res.json()).toMatchObject({
+      route: ["Ranip", "Sabarmati Railway Station", "AEC", "Sabarmati", "Motera Stadium"],
+      not_operational: {},
+    })
+    expect(await (await fare(post("/api/fare", { source: "Sabarmati", destination: "Paldi" }))).json()).toEqual({ fare: 15 })
     expect(await (await fare(post("/api/fare", { source: "Mars", destination: "Paldi" }))).json()).toEqual({
       error: "Unknown source or destination station",
     })
-    expect(((await departures(get("/api/departures?station=Sabarmati")).json()) as { directions: unknown[] }).directions).toEqual(
-      [],
-    )
+    const sabarmati = (await departures(get("/api/departures?station=Sabarmati")).json()) as { directions: unknown[] }
+    expect(sabarmati.directions).toHaveLength(2)
   })
 
   it.each(["https://evil-google.com/maps", "http://127.0.0.1:5000/", "https://google.com.evil.io/x", "file:///etc/passwd"])(

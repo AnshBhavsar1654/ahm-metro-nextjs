@@ -361,7 +361,7 @@
     },
     "Sabarmati": {
       "station": "Sabarmati",
-      "status": "work in progress",
+      "status": "operational",
       "lines": ["Red Line"],
       "is_interchange": false,
       "type": "Elevated",
@@ -1795,8 +1795,54 @@
     },
     "Sabarmati": {
       "station": "Sabarmati",
-      "status": "work in progress",
-      "note": "No trains stop here yet (under construction: trains pass without stopping; work in progress: line not running)."
+      "directions": [
+        {
+          "towards": "Mahatma Mandir / GIFT City",
+          "trains": [
+            {
+              "time": "10:42",
+              "destination": "Mahatma Mandir",
+              "approx": true
+            },
+            {
+              "time": "11:06",
+              "destination": "Mahatma Mandir",
+              "approx": true
+            },
+            {
+              "time": "11:30",
+              "destination": "Mahatma Mandir",
+              "approx": true
+            }
+          ],
+          "first": "06:50",
+          "last": "21:15"
+        },
+        {
+          "towards": "APMC",
+          "trains": [
+            {
+              "time": "10:44",
+              "destination": "APMC",
+              "approx": true
+            },
+            {
+              "time": "10:52",
+              "destination": "APMC",
+              "approx": true
+            },
+            {
+              "time": "11:17",
+              "destination": "APMC",
+              "approx": true
+            }
+          ],
+          "first": "07:30",
+          "last": "21:52"
+        }
+      ],
+      "source": "GMRC timetable w.e.f. 18 May 2026",
+      "note": "Times marked approx are interpolated between timetable points. An empty list means no more trains today; 'first' and 'last' are the day's first and last trains."
     },
     "Sabarmati Railway Station": {
       "station": "Sabarmati Railway Station",

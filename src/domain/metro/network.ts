@@ -419,8 +419,7 @@ export function getLineGeometries() {
 
 /**
  * Stations of a journey that aren't open, and that matter to the rider: the start and end, and
- * every stop on a line still being built. A closed station the train only passes through
- * (Sabarmati, on a Red Line trip) doesn't count.
+ * every stop on a line still being built. A closed station the train only passes through doesn't count.
  */
 export function journeyNotOpen(result: Route): Record<string, string> {
   const building = new Set(NETWORK.lines.filter((line) => line.status === WORK_IN_PROGRESS).map((line) => line.name))

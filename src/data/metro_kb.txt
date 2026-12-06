@@ -4,7 +4,7 @@ Sources: GMRC fare rules, smart card, NCMC, customer care and lost and found pag
 
 === Network Overview: Lines, Stations and Interchanges ===
 
-Total stations: 62 (53 operational; Sabarmati and 8 stations on two new lines are work in progress)
+Total stations: 62 (54 operational; 8 stations on two new lines are work in progress)
 Lines: 6 (4 running, 2 being built)
 - Blue Line: East-West Corridor, Thaltej Gam to Vastral Gam (Phase 1)
 - Red Line: North-South Corridor, APMC to Koteshwar Road (Phase 1, extended to Koteshwar Road in Phase 2)
@@ -25,9 +25,10 @@ Line Interchanges (change lines without paying again, no extra fare):
 
 The Pink Line at Koteshwar Road and the Light Blue Line at Gift City are not running yet.
 
-=== Stations Not Open Yet (Airport, Sabarmati, New Lines) ===
+=== Stations Not Open Yet (Airport and New Lines) ===
 
-- Sabarmati station (Red Line, between AEC and Motera Stadium) is work in progress. Trains pass through without stopping; riders cannot board or get off there yet, and it has no fare yet. Use AEC or Motera Stadium instead. Sabarmati Railway Station (also Red Line) is open.
+Passenger trains have yet to start on either extension.
+
 - Pink Line stations, not running yet: Ashram Road, Koteshwar Prachin Mandir, Sabarmati River, Sardarnagar, Airport (underground). There is no metro to Ahmedabad airport yet; the nearest open stations are on the Red Line (for example Koteshwar Road or Motera Stadium), then a taxi or auto.
 - Light Blue Line stations, not running yet: GIFT City House, Gujarat Biotechnology University, Shahpur (Gandhinagar). This Shahpur is near GIFT City, not the Shahpur station on the Blue Line.
 - Fares for work-in-progress stations have not been published yet.
@@ -205,7 +206,8 @@ Full list of facilities: /facilities.
 === Station List by Line, Places Near Stations ===
 
 Red Line (North-South Corridor, APMC to Koteshwar Road):
-APMC, Jivraj Park, Rajivnagar, Shreyas, Paldi, Gandhigram, Old High Court, Usmanpura, Vijaynagar, Vadaj, Ranip, Sabarmati Railway Station, AEC, Sabarmati (work in progress), Motera Stadium, Koteshwar Road
+APMC, Jivraj Park, Rajivnagar, Shreyas, Paldi, Gandhigram, Old High Court, Usmanpura, Vijaynagar, Vadaj, Ranip, Sabarmati Railway Station, AEC, Sabarmati, Motera Stadium, Koteshwar Road
+Sabarmati (between AEC and Motera Stadium) and Sabarmati Railway Station (between Ranip and AEC) are separate operational Red Line stops. Sabarmati Railway Station opened on 28 November 2026.
 
 Blue Line (East-West Corridor, Thaltej Gam to Vastral Gam):
 Thaltej Gam, Thaltej, Doordarshan Kendra, Gurukul Road, Gujarat University, Commerce Six Road, SP Stadium, Old High Court, Shahpur, Ghee Kanta, Kalupur Railway Station, Kankaria East, Apparel Park, Amraivadi, Rabari Colony, Vastral, Nirant Cross Road, Vastral Gam
