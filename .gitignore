@@ -2,6 +2,7 @@
 node_modules
 .next
 out
+/public/offline/
 next-env.d.ts
 *.tsbuildinfo
 .env

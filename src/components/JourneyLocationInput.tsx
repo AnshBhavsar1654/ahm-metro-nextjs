@@ -64,7 +64,9 @@ export function JourneyLocationInput({
   stations,
   disabled,
   allowFutureStations = false,
+  includeClosedStations = false,
   stationOnly = false,
+  showShortcuts = !stationOnly,
 }: {
   label: string
   value: JourneyInputValue
@@ -72,7 +74,9 @@ export function JourneyLocationInput({
   stations: string[]
   disabled?: boolean
   allowFutureStations?: boolean
+  includeClosedStations?: boolean
   stationOnly?: boolean
+  showShortcuts?: boolean
 }) {
   const id = useId()
   const { t, lang, station } = useI18n()
@@ -132,7 +136,7 @@ export function JourneyLocationInput({
   }, [shouldSearch, query, lang])
 
   const shortcuts = new Map<string, string>()
-  if (!stationOnly) {
+  if (showShortcuts) {
     if (data.home) shortcuts.set(data.home, t("personal.home"))
     if (data.work) shortcuts.set(data.work, t("personal.work"))
     for (const name of data.favourites) {
@@ -143,7 +147,7 @@ export function JourneyLocationInput({
     .filter((name) => {
       const status = stationStatus(name)
       return (
-        (status === "operational" || (allowFutureStations && status === "wip")) &&
+        (includeClosedStations || status === "operational" || (allowFutureStations && status === "wip")) &&
         (!query ||
           [name, station(name), shortcuts.get(name) ?? ""].some((text) =>
             text.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
@@ -153,7 +157,10 @@ export function JourneyLocationInput({
     .slice(0, query ? 4 : 6)
     .map((name): Choice => ({
       label: station(name),
-      detail: stationStatus(name) === "operational" ? (shortcuts.get(name) ?? t("door.metroStation")) : t("status.wip"),
+      detail:
+        stationStatus(name) === "operational"
+          ? (shortcuts.get(name) ?? t("door.metroStation"))
+          : t(`status.${stationStatus(name)}`),
       point: { kind: "station", name },
     }))
   const choices: Choice[] = [

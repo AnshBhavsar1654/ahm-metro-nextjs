@@ -3,7 +3,8 @@
 import { CalendarClock, Download } from "lucide-react"
 import PageHeader from "./PageHeader"
 import { useI18n } from "@/i18n"
-const schedulePdf = "/Tentative-TT-18.05.26.pdf"
+import { pdf as schedulePdf } from "@/lib/timetable-release.json"
+import OfflineDownload from "./OfflineDownload"
 
 const Schedule = () => {
   const { t } = useI18n()
@@ -17,6 +18,7 @@ const Schedule = () => {
       </PageHeader>
 
       <div className="mx-auto mt-6 max-w-7xl px-5">
+        <OfflineDownload />
         <div className="rounded-lg border border-line-200 bg-surface-1 p-4">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-ink-600">{t("schedule.note")}</p>

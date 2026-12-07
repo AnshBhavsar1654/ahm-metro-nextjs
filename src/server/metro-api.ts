@@ -3,24 +3,10 @@
  * golden tests call them directly, so the tests cover exactly the code the endpoints run. A result with
  * `error` is returned as a 400.
  */
-import {
-  calculateRouteDetails,
-  getAllStations,
-  getFare,
-  isOperational,
-  resolveStation,
-  stationStatus,
-  UNDER_CONSTRUCTION,
-} from "@/domain/metro/network"
-import {
-  departures,
-  istNow,
-  journeyMinutes,
-  journeyTrains,
-  stayOnTrain,
-  throughService,
-  type StationTime,
-} from "@/domain/metro/timetable"
+import { calculateRouteDetails } from "@/domain/metro/network"
+import { istNow, journeyMinutes, journeyTrains, stayOnTrain, throughService, type StationTime } from "@/domain/metro/timetable"
+
+export { farePayload, faresFrom, stationDepartures } from "@/domain/metro/station-info"
 
 export type ApiError = { error: string }
 
@@ -56,34 +42,4 @@ export function routePayload(source: string, destination: string, now: StationTi
       duration_minutes: journeyMinutes(alt.legs),
     })),
   }
-}
-
-/** POST /api/fare */
-export function farePayload(source: string, destination: string): ApiError | { fare: number | null } {
-  const [src, dst] = [resolveStation(source), resolveStation(destination)]
-  if (!src || !dst) return { error: "Unknown source or destination station" }
-  for (const name of [src, dst]) {
-    if (stationStatus(name) === UNDER_CONSTRUCTION) return { error: `${name} station is under construction and not open yet` }
-  }
-  return { fare: getFare(src, dst) } // null when a station is work in progress
-}
-
-/** GET /api/fares/from: fare from one station to every other station, for the station panel's fare table. */
-export function faresFrom(station: string): ApiError | { station: string; fare: number | null }[] {
-  const source = resolveStation(station)
-  if (!source) return { error: "Unknown station" }
-  if (!isOperational(source)) return []
-  return getAllStations()
-    .filter((s) => s !== source)
-    .map((s) => ({ station: s, fare: getFare(source, s) }))
-}
-
-/** GET /api/departures: next timetabled trains. `directions` is empty for stations the timetable doesn't cover. */
-export function stationDepartures(station: string, now: StationTime = istNow()) {
-  const name = resolveStation(station)
-  if (!name) return { error: "Unknown station" }
-  if (!isOperational(name)) {
-    return { station: name, status: stationStatus(name), directions: [], source: null }
-  }
-  return departures(name, now) ?? { station: name, status: "operational", directions: [], source: null }
 }

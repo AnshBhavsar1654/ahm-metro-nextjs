@@ -421,4 +421,24 @@ const en = {
   "personal.travelPreference": "Default route option",
 }
 
-export default en
+export default {
+  ...en,
+  "offline.title": "Offline metro",
+  "offline.description": "Save the metro map, station details, route planner and timetable on this device.",
+  "offline.download": "Download for offline use",
+  "offline.downloading": "Downloading offline files…",
+  "offline.update": "Check for updates",
+  "offline.ready": "Ready offline",
+  "offline.open": "Open offline tools",
+  "offline.tools": "Offline metro tools",
+  "offline.freshness": "Timetable effective {effective} · Last checked {checked} (IST)",
+  "offline.downloadFailed": "The offline download didn’t finish. Try again when your connection is stable.",
+  "offline.updateFailed": "Couldn’t check for updates. Your previous download is still available.",
+  "offline.connectToDownload": "Connect to the internet to download the metro tools.",
+  "offline.scope": "Plan between metro stations. Street maps, address search and walking directions need a connection.",
+  "offline.chooseStations": "Choose two metro stations to plan this journey offline.",
+  "offline.noRoute": "No metro route is available between these stations.",
+  "offline.findStation": "Find a metro station",
+  "offline.streetOnline": "Street maps need an internet connection. You can use the metro diagram.",
+  "offline.localResult": "Calculated on this device using the bundled metro data. Service times are estimates.",
+}

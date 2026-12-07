@@ -8,7 +8,16 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // Short alias for the health check; the chat widget calls it to wake the server.
-    return [{ source: "/health", destination: "/api/health" }]
+    return [
+      { source: "/health", destination: "/api/health" },
+      { source: "/offline", destination: "/offline/index.html" },
+    ]
+  },
+  async headers() {
+    return ["/sw.js", "/offline", "/offline/index.html", "/offline/pack.json"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "no-cache" }],
+    }))
   },
 }
 

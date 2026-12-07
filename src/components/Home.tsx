@@ -34,6 +34,7 @@ import { ALL_STATIONS, LINE_FREQUENCY, LINE_STATIONS, isOperational, serviceStat
 import { loadRecent, type Journey } from "@/lib/recent"
 import LineBadge from "./LineBadge"
 import YourCommute from "./YourCommute"
+import OfflineDownload from "./OfflineDownload"
 import { useI18n } from "@/i18n"
 import type { Icon } from "@/lib/types"
 
@@ -289,6 +290,7 @@ const Home = () => {
             <div className="mt-8">
               <JourneyPlanner />
               <YourCommute />
+              <OfflineDownload />
               <RecentJourneys />
             </div>
 

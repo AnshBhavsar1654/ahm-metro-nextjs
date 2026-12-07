@@ -11,6 +11,7 @@ import LineBadge from "./LineBadge"
 import { LINES } from "@/lib/lines"
 import { ALL_STATIONS, LINE_STATIONS } from "@/lib/network"
 import { useI18n } from "@/i18n"
+import { useOnline } from "@/lib/online"
 
 const downloadClass =
   "inline-flex items-center justify-center gap-2 rounded-md border border-line-200 bg-surface-1 px-4 py-2 text-sm font-semibold text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -24,6 +25,8 @@ const Stations = () => {
   const { t, station: localName, stationOption, line: lineName } = useI18n()
   const [params, setParams] = useSearchParams()
   const [view, setView] = useState("diagram")
+  const online = useOnline()
+  const showStreet = view === "street" && online
   const [planFrom, setPlanFrom] = useState<string | null>(null)
 
   // Selection lives in the URL, so a station or line view can be shared (?station=Paldi, ?line=blue).
@@ -57,8 +60,8 @@ const Stations = () => {
             <button
               type="button"
               role="tab"
-              aria-selected={view === "diagram"}
-              className={tabClass(view === "diagram")}
+              aria-selected={!showStreet}
+              className={tabClass(!showStreet)}
               onClick={() => setView("diagram")}
             >
               <GitBranch size={16} strokeWidth={1.75} /> {t("map.diagram")}
@@ -66,8 +69,9 @@ const Stations = () => {
             <button
               type="button"
               role="tab"
-              aria-selected={view === "street"}
-              className={tabClass(view === "street")}
+              aria-selected={showStreet}
+              disabled={!online}
+              className={tabClass(showStreet) + " disabled:opacity-60"}
               onClick={() => setView("street")}
             >
               <MapIcon size={16} strokeWidth={1.75} /> {t("map.street")}
@@ -83,7 +87,8 @@ const Stations = () => {
           </div>
         </div>
 
-        {view === "street" ? (
+        {!online && <p className="mt-3 text-sm text-ink-600">{t("offline.streetOnline")}</p>}
+        {showStreet ? (
           <div className="mt-6 overflow-hidden rounded-lg border border-line-200 bg-surface-1">
             <iframe
               src="https://www.google.com/maps/d/u/0/embed?mid=1OiBaXz-gpGhD-bGCv55xJBy-mz6O7R0"

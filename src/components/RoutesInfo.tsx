@@ -13,6 +13,7 @@ import PageHeader from "./PageHeader"
 import BaseTiles from "./BaseTiles"
 import RouteTrain from "./RouteTrain"
 import DoorJourneySummary from "./DoorJourneySummary"
+import NetworkMap from "./NetworkMap"
 import SavedRoutes from "./SavedRoutes"
 import { JourneyLocationInput, resolveJourneyInput, stationInput, type JourneyInputValue } from "./JourneyLocationInput"
 import { RouteDetailsSkeleton } from "./Skeleton"
@@ -37,6 +38,8 @@ import { useTheme, mapPalette } from "@/lib/theme"
 import type { LineTrack } from "@/lib/types"
 import type { DoorJourney } from "@/lib/journey"
 import { clearJourney, peekJourney } from "@/lib/journey-handoff"
+import { planStationJourney } from "@/domain/metro/station-journey"
+import { useOnline } from "@/lib/online"
 
 const lineByName: Record<string, Line> = Object.fromEntries(LINES.map((l) => [l.name, l]))
 const metroLines: Record<string, string[]> = Object.fromEntries(LINES.map((l) => [l.name, LINE_STATIONS[l.id]]))
@@ -127,11 +130,14 @@ const RoutesInfo = () => {
   const stopLines = useMemo(() => routeStopLines(displayedRoute ?? [], displayedLegs ?? []), [displayedRoute, displayedLegs])
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+  const online = useOnline()
+  const [localResult, setLocalResult] = useState(false)
   const submitting = useRef(false)
   const resultRef = useRef<HTMLDivElement>(null)
   const clearResults = useCallback(() => {
     setOptions([])
     setError("")
+    setLocalResult(false)
   }, [])
   const changeFrom = useCallback(
     (value: JourneyInputValue) => {
@@ -160,8 +166,10 @@ const RoutesInfo = () => {
   }
 
   useEffect(() => {
+    if (!online) return
+    const controller = new AbortController()
     const getJson = async (path: string) => {
-      const res = await fetch(`${API_URL}${path}`)
+      const res = await fetch(`${API_URL}${path}`, { signal: controller.signal })
       if (!res.ok) throw new Error(`Request failed (${res.status})`)
       return res.json()
     }
@@ -174,13 +182,18 @@ const RoutesInfo = () => {
           ),
         )
       })
-      .catch((err) => console.error("Failed to load station coordinates:", err))
+      .catch((err) => {
+        if (!controller.signal.aborted) console.error("Failed to load station coordinates:", err)
+      })
 
     // If the track geometry can't be loaded, lines are drawn as straight segments between stations.
     getJson("/api/lines")
       .then((data) => setLineTracks(Array.isArray(data) ? data : []))
-      .catch(() => setLineTracks([]))
-  }, [])
+      .catch(() => {
+        if (!controller.signal.aborted) setLineTracks([])
+      })
+    return () => controller.abort()
+  }, [online])
 
   const share = async () => {
     const url = window.location.href
@@ -245,28 +258,47 @@ const RoutesInfo = () => {
       setError("")
       setOptions([])
       setOptionIndex(0)
-
-      const post = async (path: string, payload: unknown) => {
-        const res = await fetch(`${API_URL}${path}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        })
-        const body = await res.json().catch(() => ({}))
-        if (!res.ok) throw new Error(body.error || "error.generic")
-        return body
-      }
+      setLocalResult(false)
 
       try {
+        const stationTrip = Boolean(selectedSource && selectedDest)
+        if (!navigator.onLine && !stationTrip) {
+          setError("offline.chooseStations")
+          return
+        }
         const [origin, destination] = await Promise.all([
           resolveJourneyInput(from, mapsPlaceLabel),
           resolveJourneyInput(to, mapsPlaceLabel),
         ])
         setFrom(origin)
         setTo(destination)
-        const result = (await post("/api/journey", { from: origin.point, to: destination.point })) as {
-          options: DoorJourney[]
-          status: string
+        let result: { options: DoorJourney[]; status?: string; error?: string }
+        let response: Response | undefined
+        if (navigator.onLine) {
+          try {
+            response = await fetch(`${API_URL}/api/journey`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ from: origin.point, to: destination.point }),
+              signal: stationTrip ? AbortSignal.timeout(3000) : undefined,
+            })
+          } catch (error) {
+            if (!stationTrip) throw error
+          }
+        }
+        const local =
+          stationTrip &&
+          (!response || response.status >= 500 || !response.headers.get("content-type")?.includes("application/json"))
+        if (local) {
+          result = planStationJourney(selectedSource, selectedDest)
+        } else {
+          if (!response) return
+          result = await response.json()
+          if (!response.ok) throw new Error(result.error || "error.generic")
+        }
+        if (result.error) {
+          setError(local ? "offline.noRoute" : result.error)
+          return
         }
         if (!result.options.length) {
           setError(result.status === "noStations" ? "door.noStations" : "door.noService")
@@ -275,11 +307,14 @@ const RoutesInfo = () => {
         const active = preferredOptionIndex(result.options, travelPreference())
         setOptions(result.options)
         setOptionIndex(active)
+        setLocalResult(local)
         if (selectedSource && selectedDest) {
           const trip = result.options[active]!
           recordCommuteEstimate({ from: trip.boarding, to: trip.alighting }, trip, Date.now())
           setRecent(saveRecent(selectedSource, selectedDest))
-          setParams({ from: selectedSource, to: selectedDest }, { replace: true })
+          const params = { from: selectedSource, to: selectedDest }
+          if (local) window.history.replaceState(null, "", `/routes?${new URLSearchParams(params)}`)
+          else setParams(params, { replace: true })
         } else {
           setParams({}, { replace: true })
         }
@@ -402,6 +437,8 @@ const RoutesInfo = () => {
                 stations={ALL_STATIONS}
                 disabled={loading}
                 allowFutureStations
+                stationOnly={!online}
+                showShortcuts
               />
               <button
                 type="button"
@@ -419,10 +456,12 @@ const RoutesInfo = () => {
                 stations={ALL_STATIONS}
                 disabled={loading}
                 allowFutureStations
+                stationOnly={!online}
+                showShortcuts
               />
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <p className="text-xs text-ink-600">{t("door.inputHint")}</p>
+              <p className="text-xs text-ink-600">{t(online ? "door.inputHint" : "offline.scope")}</p>
               <label className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink-900">
                 {t("personal.travelPreference")}
                 <select
@@ -468,6 +507,11 @@ const RoutesInfo = () => {
 
         {doorTrip && displayedRoute && !loading && (
           <div ref={resultRef} tabIndex={-1} className="mt-6 space-y-6 outline-none">
+            {localResult && (
+              <p role="status" className="text-sm text-ink-600">
+                {t("offline.localResult")}
+              </p>
+            )}
             <DoorJourneySummary options={options} active={optionIndex} select={setOptionIndex}>
               {routeToSave && (
                 <button
@@ -522,131 +566,139 @@ const RoutesInfo = () => {
                   </p>
                 )}
                 <div className="flex-1 w-full relative">
-                  {Object.keys(stationCoords).length > 0 && (
-                    <MapContainer
-                      center={MAP_CENTER}
-                      zoom={11}
-                      style={{ height: "100%", width: "100%", zIndex: 0 }}
-                      scrollWheelZoom={true}
-                    >
-                      <BaseTiles />
-                      <FitNetworkBounds bounds={networkBounds} />
-                      <FitRouteBounds bounds={routeBounds} />
+                  {!online || localResult ? (
+                    <NetworkMap selected={null} route={displayedRoute} />
+                  ) : (
+                    Object.keys(stationCoords).length > 0 && (
+                      <MapContainer
+                        center={MAP_CENTER}
+                        zoom={11}
+                        style={{ height: "100%", width: "100%", zIndex: 0 }}
+                        scrollWheelZoom={true}
+                      >
+                        <BaseTiles />
+                        <FitNetworkBounds bounds={networkBounds} />
+                        <FitRouteBounds bounds={routeBounds} />
 
-                      {/* All metro lines (light) */}
-                      {allMetroLines.map((line, idx) => (
-                        <Polyline
-                          key={`line-${idx}`}
-                          positions={line.coords}
-                          pathOptions={{
-                            color: line.color,
-                            weight: 3,
-                            opacity: line.wip ? 0.45 : 0.3,
-                            dashArray: line.wip ? "8 8" : undefined,
-                          }}
-                        />
-                      ))}
-
-                      {/* Selected route (highlight) */}
-                      {routePolyline.length > 1 && (
-                        <>
+                        {/* All metro lines (light) */}
+                        {allMetroLines.map((line, idx) => (
                           <Polyline
-                            positions={routePolyline}
+                            key={`line-${idx}`}
+                            positions={line.coords}
                             pathOptions={{
-                              color: palette.route,
-                              weight: 6,
-                              opacity: 0.8,
+                              color: line.color,
+                              weight: 3,
+                              opacity: line.wip ? 0.45 : 0.3,
+                              dashArray: line.wip ? "8 8" : undefined,
                             }}
                           />
-                          <RouteTrain path={routePolyline} />
-                        </>
-                      )}
+                        ))}
 
-                      {[
-                        {
-                          name: t("door.startPin"),
-                          path: accessGeometry,
-                          point: accessGeometry?.[0],
-                          fallback: doorTrip.access?.connection,
-                        },
-                        {
-                          name: t("routes.destination"),
-                          path: egressGeometry,
-                          point: egressGeometry?.at(-1),
-                          fallback: doorTrip.egress?.connection,
-                        },
-                      ].map(
-                        ({ name, path, point, fallback }) =>
-                          path &&
-                          point && (
-                            <Fragment key={name}>
-                              <Polyline
-                                positions={path}
-                                pathOptions={{ color: palette.ink, weight: 3, dashArray: fallback ? "1 7" : "5 7" }}
-                              />
-                              <Marker position={point} title={name} icon={createRingIcon(palette.ink, palette.route, [13, 13])}>
-                                <Tooltip className="station-tooltip">{name}</Tooltip>
+                        {/* Selected route (highlight) */}
+                        {routePolyline.length > 1 && (
+                          <>
+                            <Polyline
+                              positions={routePolyline}
+                              pathOptions={{
+                                color: palette.route,
+                                weight: 6,
+                                opacity: 0.8,
+                              }}
+                            />
+                            <RouteTrain path={routePolyline} />
+                          </>
+                        )}
+
+                        {[
+                          {
+                            name: t("door.startPin"),
+                            path: accessGeometry,
+                            point: accessGeometry?.[0],
+                            fallback: doorTrip.access?.connection,
+                          },
+                          {
+                            name: t("routes.destination"),
+                            path: egressGeometry,
+                            point: egressGeometry?.at(-1),
+                            fallback: doorTrip.egress?.connection,
+                          },
+                        ].map(
+                          ({ name, path, point, fallback }) =>
+                            path &&
+                            point && (
+                              <Fragment key={name}>
+                                <Polyline
+                                  positions={path}
+                                  pathOptions={{ color: palette.ink, weight: 3, dashArray: fallback ? "1 7" : "5 7" }}
+                                />
+                                <Marker position={point} title={name} icon={createRingIcon(palette.ink, palette.route, [13, 13])}>
+                                  <Tooltip className="station-tooltip">{name}</Tooltip>
+                                </Marker>
+                              </Fragment>
+                            ),
+                        )}
+
+                        {/* All stations */}
+                        {Object.entries(stationCoords).map(([name, coords]) => {
+                          const isInRoute = displayedRoute.includes(name)
+                          const isSource = name === displayedRoute[0]
+                          const isDest = name === displayedRoute.at(-1)
+                          const isInterchange = doorTrip.trains.slice(1).some((leg) => leg.from === name)
+
+                          const stationBorderColor = getStationColor(name)
+                          const showPermanentLabel = isSource || isDest || isInterchange
+
+                          if (isSource) {
+                            return (
+                              <Marker key={name} position={coords} icon={createRingIcon(palette.ink, palette.fill, [14, 14])}>
+                                <Tooltip className="station-tooltip" direction="top" offset={[0, -10]} opacity={1} permanent>
+                                  <span className="font-sans font-semibold">{localName(name)}</span>
+                                </Tooltip>
                               </Marker>
-                            </Fragment>
-                          ),
-                      )}
-
-                      {/* All stations */}
-                      {Object.entries(stationCoords).map(([name, coords]) => {
-                        const isInRoute = displayedRoute.includes(name)
-                        const isSource = name === displayedRoute[0]
-                        const isDest = name === displayedRoute.at(-1)
-                        const isInterchange = doorTrip.trains.slice(1).some((leg) => leg.from === name)
-
-                        const stationBorderColor = getStationColor(name)
-                        const showPermanentLabel = isSource || isDest || isInterchange
-
-                        if (isSource) {
-                          return (
-                            <Marker key={name} position={coords} icon={createRingIcon(palette.ink, palette.fill, [14, 14])}>
-                              <Tooltip className="station-tooltip" direction="top" offset={[0, -10]} opacity={1} permanent>
-                                <span className="font-sans font-semibold">{localName(name)}</span>
-                              </Tooltip>
-                            </Marker>
-                          )
-                        }
-                        if (isDest) {
-                          return (
-                            <Marker key={name} position={coords} icon={createRingIcon(palette.route, palette.fill, [14, 14])}>
-                              <Tooltip className="station-tooltip" direction="top" offset={[0, -10]} opacity={1} permanent>
-                                <span className="font-sans font-semibold">{localName(name)}</span>
-                              </Tooltip>
-                            </Marker>
-                          )
-                        }
-                        if (isInRoute) {
+                            )
+                          }
+                          if (isDest) {
+                            return (
+                              <Marker key={name} position={coords} icon={createRingIcon(palette.route, palette.fill, [14, 14])}>
+                                <Tooltip className="station-tooltip" direction="top" offset={[0, -10]} opacity={1} permanent>
+                                  <span className="font-sans font-semibold">{localName(name)}</span>
+                                </Tooltip>
+                              </Marker>
+                            )
+                          }
+                          if (isInRoute) {
+                            return (
+                              <Marker
+                                key={name}
+                                position={coords}
+                                icon={createRingIcon(stationBorderColor, palette.fill, [10, 10], 2)}
+                              >
+                                {showPermanentLabel ? (
+                                  <Tooltip className="station-tooltip" direction="top" offset={[0, -10]} opacity={1} permanent>
+                                    <span className="font-sans">{localName(name)}</span>
+                                  </Tooltip>
+                                ) : (
+                                  <Tooltip className="station-tooltip" direction="top" offset={[0, -10]} opacity={0.9}>
+                                    <span className="font-sans">{localName(name)}</span>
+                                  </Tooltip>
+                                )}
+                              </Marker>
+                            )
+                          }
                           return (
                             <Marker
                               key={name}
                               position={coords}
-                              icon={createRingIcon(stationBorderColor, palette.fill, [10, 10], 2)}
+                              icon={createRingIcon(stationBorderColor, palette.fill, [8, 8], 2)}
                             >
-                              {showPermanentLabel ? (
-                                <Tooltip className="station-tooltip" direction="top" offset={[0, -10]} opacity={1} permanent>
-                                  <span className="font-sans">{localName(name)}</span>
-                                </Tooltip>
-                              ) : (
-                                <Tooltip className="station-tooltip" direction="top" offset={[0, -10]} opacity={0.9}>
-                                  <span className="font-sans">{localName(name)}</span>
-                                </Tooltip>
-                              )}
+                              <Tooltip className="station-tooltip" direction="top" offset={[0, -8]} opacity={0.9}>
+                                <span className="font-sans text-xs">{localName(name)}</span>
+                              </Tooltip>
                             </Marker>
                           )
-                        }
-                        return (
-                          <Marker key={name} position={coords} icon={createRingIcon(stationBorderColor, palette.fill, [8, 8], 2)}>
-                            <Tooltip className="station-tooltip" direction="top" offset={[0, -8]} opacity={0.9}>
-                              <span className="font-sans text-xs">{localName(name)}</span>
-                            </Tooltip>
-                          </Marker>
-                        )
-                      })}
-                    </MapContainer>
+                        })}
+                      </MapContainer>
+                    )
                   )}
                 </div>
               </div>

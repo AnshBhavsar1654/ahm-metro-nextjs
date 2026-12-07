@@ -19,6 +19,8 @@ import stationData from "@/data/stationData.json"
 import { API_URL } from "@/lib/api"
 import { LINE_FREQUENCY, STATION_LINES, indexGateData, isInterchange, stationStatus } from "@/lib/network"
 import { useI18n } from "@/i18n"
+import { faresFrom, stationDepartures } from "@/domain/metro/station-info"
+import { useOnline } from "@/lib/online"
 import { toggleFavourite, usePersonalization } from "@/lib/personalization"
 import type { Icon as IconType, StationDepartures } from "@/lib/types"
 
@@ -31,12 +33,13 @@ const SectionTitle = ({ icon: Icon, children }: { icon: IconType; children: Reac
 )
 
 // Next timetabled trains, or the line's published frequency where there is no timetable.
-const NextTrains = ({ station }: { station: string }) => {
+const NextTrains = ({ station, local }: { station: string; local: boolean }) => {
   const { t, places, station: localName } = useI18n()
   const [data, setData] = useState<StationDepartures | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    if (local) return
     const controller = new AbortController()
     setData(null)
     setFailed(false)
@@ -45,11 +48,15 @@ const NextTrains = ({ station }: { station: string }) => {
       .then(setData)
       .catch((err) => err.name !== "AbortError" && setFailed(true))
     return () => controller.abort()
-  }, [station])
+  }, [station, local])
+
+  const departures = local || failed ? stationDepartures(station) : data
 
   const frequencies = (
     <ul className="space-y-1.5">
-      {STATION_LINES[station]!.filter((id) => !(data?.directions?.length && (id === "yellow" || id === "violet"))).map((id) => (
+      {STATION_LINES[station]!.filter(
+        (id) => !(departures && !("error" in departures) && departures.directions.length && (id === "yellow" || id === "violet")),
+      ).map((id) => (
         <li key={id} className="flex items-start gap-2 text-sm text-ink-900">
           <LineBadge line={id} size="sm" className="mt-0.5" />
           <span>{t(LINE_FREQUENCY[id])}</span>
@@ -58,10 +65,10 @@ const NextTrains = ({ station }: { station: string }) => {
     </ul>
   )
 
-  if (failed) return frequencies
-  if (!data) return <div className="shimmer h-16 rounded-md" aria-label={t("panel.loadingTrains")} />
+  if (!departures) return <div className="shimmer h-16 rounded-md" aria-label={t("panel.loadingTrains")} />
+  if ("error" in departures) return frequencies
 
-  const { publishedService } = data
+  const { publishedService } = departures
   return (
     <div className="space-y-3">
       {publishedService && (
@@ -85,7 +92,7 @@ const NextTrains = ({ station }: { station: string }) => {
         </div>
       )}
       {publishedService && <h4 className="text-xs font-medium text-ink-900">{t("panel.throughTrains")}</h4>}
-      {data.directions.map((d) => (
+      {departures.directions.map((d) => (
         <div key={d.towards} className="rounded-md border border-line-200">
           <div className="border-b border-line-200 bg-surface-0 px-3 py-1.5 text-xs font-medium text-ink-600">
             {t("panel.towards", { place: places(d.towards) })}
@@ -128,7 +135,7 @@ const NextTrains = ({ station }: { station: string }) => {
         </div>
       ))}
       {frequencies}
-      {data.source && (
+      {departures.source && (
         <p className="text-[11px] text-ink-600">
           {t("panel.source", { source: t(publishedService ? "timetable.withStationNotice" : "timetable.source") })}
         </p>
@@ -138,7 +145,7 @@ const NextTrains = ({ station }: { station: string }) => {
 }
 
 // Fares to every other station, fetched only when the rider opens the table.
-const FareTable = ({ station }: { station: string }) => {
+const FareTable = ({ station, local }: { station: string; local: boolean }) => {
   const { t, station: localName } = useI18n()
   const [rows, setRows] = useState<{ station: string; fare: number | null }[] | null>(null)
   const [open, setOpen] = useState(false)
@@ -151,17 +158,23 @@ const FareTable = ({ station }: { station: string }) => {
   }, [station])
 
   useEffect(() => {
-    if (!open || rows) return undefined
+    if (local || !open || rows) return undefined
     const controller = new AbortController()
     fetch(`${API_URL}/api/fares/from?station=${encodeURIComponent(station)}`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : []))
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then(setRows)
-      .catch((err) => err.name !== "AbortError" && setRows([]))
+      .catch((err) => {
+        if (err.name === "AbortError") return
+        const fares = faresFrom(station)
+        setRows(Array.isArray(fares) ? fares : [])
+      })
     return () => controller.abort()
-  }, [open, rows, station])
+  }, [open, rows, station, local])
 
   const term = filter.trim().toLowerCase()
-  const shown = (rows || []).filter(
+  const localFares = local && open ? faresFrom(station) : null
+  const availableRows = localFares ? (Array.isArray(localFares) ? localFares : []) : rows
+  const shown = (availableRows ?? []).filter(
     (r) => r.station.toLowerCase().includes(term) || String(localName(r.station)).toLowerCase().includes(term),
   )
 
@@ -173,9 +186,9 @@ const FareTable = ({ station }: { station: string }) => {
         <span className="hidden text-xs text-ink-600 group-open:inline">{t("panel.hide")}</span>
       </summary>
       <div className="border-t border-line-200 p-3">
-        {rows === null ? (
+        {availableRows === null ? (
           <div className="shimmer h-24 rounded-md" />
-        ) : rows.length === 0 ? (
+        ) : availableRows.length === 0 ? (
           <p className="text-sm text-ink-600">{t("panel.faresFailed")}</p>
         ) : (
           <>
@@ -222,10 +235,13 @@ type Props = {
   onPlanFrom: (station: string) => void
   onPlanTo: (station: string) => void
   onClose: () => void
+  offline?: boolean
 }
 
-const StationPanel = ({ station, planFrom, onPlanFrom, onPlanTo, onClose }: Props) => {
+const StationPanel = ({ station, planFrom, onPlanFrom, onPlanTo, onClose, offline }: Props) => {
   const { t, station: localName, gate, facility } = useI18n()
+  const online = useOnline()
+  const local = offline || !online
   const { data, ready } = usePersonalization()
   const favourite = data.favourites.includes(station)
   const status = stationStatus(station)
@@ -316,7 +332,7 @@ const StationPanel = ({ station, planFrom, onPlanFrom, onPlanTo, onClose }: Prop
       {status === "operational" && (
         <div className="space-y-2">
           <SectionTitle icon={Clock}>{t("panel.nextTrains")}</SectionTitle>
-          <NextTrains station={station} />
+          <NextTrains station={station} local={local} />
         </div>
       )}
 
@@ -351,7 +367,7 @@ const StationPanel = ({ station, planFrom, onPlanFrom, onPlanTo, onClose }: Prop
       {status === "operational" && (
         <div className="space-y-2">
           <SectionTitle icon={Banknote}>{t("panel.fares")}</SectionTitle>
-          <FareTable station={station} />
+          <FareTable station={station} local={local} />
         </div>
       )}
     </section>
