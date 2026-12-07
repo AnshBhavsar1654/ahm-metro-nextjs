@@ -8,6 +8,7 @@ import type { JourneyPoint, PlaceSuggestion } from "@/lib/journey"
 import { stationStatus } from "@/lib/network"
 import { searchJourneyPlaces } from "@/lib/place-search"
 import { normalizeMapsLink } from "@/lib/maps-link"
+import { usePersonalization } from "@/lib/personalization"
 
 export type JourneyInputValue = { text: string; point?: JourneyPoint }
 
@@ -63,6 +64,7 @@ export function JourneyLocationInput({
   stations,
   disabled,
   allowFutureStations = false,
+  stationOnly = false,
 }: {
   label: string
   value: JourneyInputValue
@@ -70,9 +72,11 @@ export function JourneyLocationInput({
   stations: string[]
   disabled?: boolean
   allowFutureStations?: boolean
+  stationOnly?: boolean
 }) {
   const id = useId()
   const { t, lang, station } = useI18n()
+  const { data } = usePersonalization()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const [locating, setLocating] = useState(false)
@@ -81,9 +85,9 @@ export function JourneyLocationInput({
   const [pasteCount, setPasteCount] = useState(0)
   const [search, setSearch] = useState<{ query: string; places: PlaceSuggestion[]; failed: boolean } | null>(null)
   const query = value.text.trim()
-  const link = value.point ? null : normalizeMapsLink(query)
+  const link = value.point || stationOnly ? null : normalizeMapsLink(query)
   const show = open && !value.point && !link
-  const shouldSearch = show && query.length >= 3
+  const shouldSearch = !stationOnly && show && query.length >= 3
   const placeResults = search?.query === query ? search : null
   const activeId = show && active >= 0 ? `${id}-choice-${active}` : undefined
   const mapsPlaceLabel = t("near.mapsPlace")
@@ -127,18 +131,29 @@ export function JourneyLocationInput({
     }
   }, [shouldSearch, query, lang])
 
-  const stationChoices = stations
+  const shortcuts = new Map<string, string>()
+  if (!stationOnly) {
+    if (data.home) shortcuts.set(data.home, t("personal.home"))
+    if (data.work) shortcuts.set(data.work, t("personal.work"))
+    for (const name of data.favourites) {
+      if (!shortcuts.has(name)) shortcuts.set(name, t("personal.favourite"))
+    }
+  }
+  const stationChoices = [...new Set([...Array.from(shortcuts.keys()).filter((name) => stations.includes(name)), ...stations])]
     .filter((name) => {
       const status = stationStatus(name)
       return (
         (status === "operational" || (allowFutureStations && status === "wip")) &&
-        (!query || [name, station(name)].some((text) => text.toLocaleLowerCase().includes(query.toLocaleLowerCase())))
+        (!query ||
+          [name, station(name), shortcuts.get(name) ?? ""].some((text) =>
+            text.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
+          ))
       )
     })
     .slice(0, query ? 4 : 6)
     .map((name): Choice => ({
       label: station(name),
-      detail: stationStatus(name) === "operational" ? t("door.metroStation") : t("status.wip"),
+      detail: stationStatus(name) === "operational" ? (shortcuts.get(name) ?? t("door.metroStation")) : t("status.wip"),
       point: { kind: "station", name },
     }))
   const choices: Choice[] = [
@@ -173,7 +188,8 @@ export function JourneyLocationInput({
         stationChoices.find(
           ({ label, point }) =>
             label.toLocaleLowerCase() === query.toLocaleLowerCase() ||
-            (point.kind === "station" && point.name.toLocaleLowerCase() === query.toLocaleLowerCase()),
+            (point.kind === "station" &&
+              [point.name, shortcuts.get(point.name)].some((name) => name?.toLocaleLowerCase() === query.toLocaleLowerCase())),
         )
       if (!choice) return
       event.preventDefault()
@@ -211,14 +227,16 @@ export function JourneyLocationInput({
         <label htmlFor={id} className="text-sm font-semibold text-ink-900">
           {label}
         </label>
-        <button
-          type="button"
-          onClick={useLocation}
-          disabled={disabled || locating}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded px-1 text-xs font-semibold text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
-        >
-          <LocateFixed size={14} aria-hidden="true" /> {t(locating ? "door.locating" : "door.useLocation")}
-        </button>
+        {!stationOnly && (
+          <button
+            type="button"
+            onClick={useLocation}
+            disabled={disabled || locating}
+            className="inline-flex min-h-8 items-center gap-1.5 rounded px-1 text-xs font-semibold text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
+          >
+            <LocateFixed size={14} aria-hidden="true" /> {t(locating ? "door.locating" : "door.useLocation")}
+          </button>
+        )}
       </div>
       <div className="flex min-h-12 items-center gap-2 rounded-md border border-line-200 bg-surface-0 px-3 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
         {value.point?.kind === "station" ? (
@@ -242,11 +260,12 @@ export function JourneyLocationInput({
                 ? t("door.currentLocation")
                 : value.text
           }
-          placeholder={t("door.placeholder")}
+          placeholder={t(stationOnly ? "personal.stationPlaceholder" : "door.placeholder")}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
           onPaste={(event) => {
+            if (stationOnly) return
             const pastedLink = normalizeMapsLink(event.clipboardData.getData("text/plain"))
             if (!pastedLink) return
             event.preventDefault()
@@ -291,6 +310,11 @@ export function JourneyLocationInput({
       {locationError && (
         <p role="alert" className="mt-1.5 text-xs text-alert-600">
           {t("door.locationError")}
+        </p>
+      )}
+      {stationOnly && show && query && !choices.length && (
+        <p role="status" className="mt-1.5 text-xs text-ink-600">
+          {t("personal.noStations")}
         </p>
       )}
       {show && (choices.length > 0 || shouldSearch) && (

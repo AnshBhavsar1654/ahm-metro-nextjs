@@ -12,12 +12,14 @@ import {
   ArrowRightLeft,
   CircleDot,
   Flag,
+  Star,
 } from "lucide-react"
 import LineBadge from "./LineBadge"
 import stationData from "@/data/stationData.json"
 import { API_URL } from "@/lib/api"
 import { LINE_FREQUENCY, STATION_LINES, indexGateData, isInterchange, stationStatus } from "@/lib/network"
 import { useI18n } from "@/i18n"
+import { toggleFavourite, usePersonalization } from "@/lib/personalization"
 import type { Icon as IconType, StationDepartures } from "@/lib/types"
 
 const GATES = indexGateData(stationData)
@@ -224,6 +226,8 @@ type Props = {
 
 const StationPanel = ({ station, planFrom, onPlanFrom, onPlanTo, onClose }: Props) => {
   const { t, station: localName, gate, facility } = useI18n()
+  const { data, ready } = usePersonalization()
+  const favourite = data.favourites.includes(station)
   const status = stationStatus(station)
   const gates = GATES[station]
   const lines = STATION_LINES[station] || []
@@ -260,16 +264,28 @@ const StationPanel = ({ station, planFrom, onPlanFrom, onPlanTo, onClose }: Prop
             )}
           </div>
         </div>
-        {onClose && (
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={onClose}
-            aria-label={t("panel.close")}
-            className="rounded-md p-1.5 text-ink-600 transition hover:bg-line-100 hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            disabled={!ready}
+            aria-pressed={favourite}
+            aria-label={t("personal.favouriteStation", { station: localName(station) })}
+            onClick={() => toggleFavourite(station)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-accent hover:bg-line-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <X size={18} strokeWidth={1.75} />
+            <Star size={19} fill={favourite ? "currentColor" : "none"} aria-hidden="true" />
           </button>
-        )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("panel.close")}
+              className="rounded-md p-1.5 text-ink-600 transition hover:bg-line-100 hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <X size={18} strokeWidth={1.75} />
+            </button>
+          )}
+        </div>
       </div>
 
       {status !== "operational" && (

@@ -33,6 +33,7 @@ import { LINES } from "@/lib/lines"
 import { ALL_STATIONS, LINE_FREQUENCY, LINE_STATIONS, isOperational, serviceStatus, stationStatus } from "@/lib/network"
 import { loadRecent, type Journey } from "@/lib/recent"
 import LineBadge from "./LineBadge"
+import YourCommute from "./YourCommute"
 import { useI18n } from "@/i18n"
 import type { Icon } from "@/lib/types"
 
@@ -287,6 +288,7 @@ const Home = () => {
 
             <div className="mt-8">
               <JourneyPlanner />
+              <YourCommute />
               <RecentJourneys />
             </div>
 

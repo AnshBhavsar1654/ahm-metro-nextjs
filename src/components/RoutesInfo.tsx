@@ -8,18 +8,30 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png"
 import markerIcon from "leaflet/dist/images/marker-icon.png"
 import markerShadow from "leaflet/dist/images/marker-shadow.png"
 import { useSearchParams } from "@/lib/router"
-import { Route, TrainFront, Map, ArrowRightLeft, Share2, Check, History } from "lucide-react"
+import { Route, TrainFront, Map, ArrowRightLeft, Bookmark, Share2, Check, History } from "lucide-react"
 import PageHeader from "./PageHeader"
 import BaseTiles from "./BaseTiles"
 import RouteTrain from "./RouteTrain"
 import DoorJourneySummary from "./DoorJourneySummary"
+import SavedRoutes from "./SavedRoutes"
 import { JourneyLocationInput, resolveJourneyInput, stationInput, type JourneyInputValue } from "./JourneyLocationInput"
 import { RouteDetailsSkeleton } from "./Skeleton"
 import { API_URL } from "@/lib/api"
 import { LINES, lineColor, type Line } from "@/lib/lines"
 import { ALL_STATIONS, LINE_FREQUENCY, LINE_STATIONS, routeStopLines, stationStatus } from "@/lib/network"
 import { NextTrainsCard } from "./JourneySummary"
-import { loadRecent, saveRecent } from "@/lib/recent"
+import { loadRecent, saveRecent, type Journey } from "@/lib/recent"
+import {
+  canUseSavedStation,
+  preferredOptionIndex,
+  recordCommuteEstimate,
+  sameJourney,
+  saveRoute,
+  setTravelPreference,
+  travelPreference,
+  TRAVEL_PREFERENCES,
+  usePersonalization,
+} from "@/lib/personalization"
 import { useI18n } from "@/i18n"
 import { useTheme, mapPalette } from "@/lib/theme"
 import type { LineTrack } from "@/lib/types"
@@ -28,6 +40,8 @@ import { clearJourney, peekJourney } from "@/lib/journey-handoff"
 
 const lineByName: Record<string, Line> = Object.fromEntries(LINES.map((l) => [l.name, l]))
 const metroLines: Record<string, string[]> = Object.fromEntries(LINES.map((l) => [l.name, LINE_STATIONS[l.id]]))
+const resultActionClass =
+  "inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line-200 bg-surface-1 px-2.5 text-xs font-semibold text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
 
 // Leaflet guesses its marker images' URLs from its CSS; point it at the bundled files instead.
 delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl
@@ -82,6 +96,7 @@ const RoutesInfo = () => {
     return source || destination ? { from: stationInput(source), to: stationInput(destination) } : peekJourney()
   })
   const [recent, setRecent] = useState(loadRecent)
+  const { data: personalization, ready: personalizationReady } = usePersonalization()
   const [copied, setCopied] = useState(false)
   const { theme } = useTheme()
   const { t, station: localName, line: lineName } = useI18n()
@@ -99,6 +114,11 @@ const RoutesInfo = () => {
   const [options, setOptions] = useState<DoorJourney[]>([])
   const [optionIndex, setOptionIndex] = useState(0)
   const doorTrip = options[optionIndex]
+  const routeToSave =
+    selectedSource && selectedDest && doorTrip && canUseSavedStation(doorTrip.boarding) && canUseSavedStation(doorTrip.alighting)
+      ? { from: doorTrip.boarding, to: doorTrip.alighting }
+      : null
+  const isSaved = routeToSave !== null && personalization.routes.some((item) => sameJourney(item, routeToSave))
   const accessGeometry = doorTrip?.access?.path ?? doorTrip?.access?.connection
   const egressGeometry = doorTrip?.egress?.path ?? doorTrip?.egress?.connection
   const hasWalkingConnection = Boolean(doorTrip?.access?.connection || doorTrip?.egress?.connection)
@@ -181,12 +201,6 @@ const RoutesInfo = () => {
     }
   }
 
-  const runRecent = (from: string, to: string) => {
-    setFrom(stationInput(from))
-    setTo(stationInput(to))
-    setPendingRun({ from, to })
-  }
-
   const swapStations = () => {
     setFrom(to)
     setTo(from)
@@ -206,89 +220,100 @@ const RoutesInfo = () => {
       : t("routes.changeFrom", { from: lineName(legs[k]!.line), to: lineName(next.line) })
   }
 
-  const handleProceed = useCallback(async () => {
-    if (submitting.current) return
-    if (!from.text.trim() || !to.text.trim()) {
-      setError("routes.needBoth")
-      return
-    }
-    if (selectedSource && selectedSource === selectedDest) {
-      setError("routes.different")
-      return
-    }
-    // Under construction: trains pass without stopping, so it can't start or end a journey.
-    const closed = [selectedSource, selectedDest].find((s) => stationStatus(s) === "construction")
-    if (closed) {
-      setError(`routes.closedEnd|${closed}`)
-      return
-    }
-
-    submitting.current = true
-    setLoading(true)
-    setError("")
-    setOptions([])
-    setOptionIndex(0)
-
-    const post = async (path: string, payload: unknown) => {
-      const res = await fetch(`${API_URL}${path}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body.error || "error.generic")
-      return body
-    }
-
-    try {
-      const [origin, destination] = await Promise.all([
-        resolveJourneyInput(from, mapsPlaceLabel),
-        resolveJourneyInput(to, mapsPlaceLabel),
-      ])
-      setFrom(origin)
-      setTo(destination)
-      const result = (await post("/api/journey", { from: origin.point, to: destination.point })) as {
-        options: DoorJourney[]
-        status: string
-      }
-      if (!result.options.length) {
-        setError(result.status === "noStations" ? "door.noStations" : "door.noService")
+  const handleProceed = useCallback(
+    async (from: JourneyInputValue, to: JourneyInputValue) => {
+      if (submitting.current) return
+      const selectedSource = from.point?.kind === "station" ? from.point.name : ""
+      const selectedDest = to.point?.kind === "station" ? to.point.name : ""
+      if (!from.text.trim() || !to.text.trim()) {
+        setError("routes.needBoth")
         return
       }
-      setOptions(result.options)
-      if (selectedSource && selectedDest) {
-        setRecent(saveRecent(selectedSource, selectedDest))
-        setParams({ from: selectedSource, to: selectedDest }, { replace: true })
-      } else {
-        setParams({}, { replace: true })
+      if (selectedSource && selectedSource === selectedDest) {
+        setError("routes.different")
+        return
       }
-    } catch (err) {
-      setError(
-        err instanceof TypeError
-          ? "error.unreachable"
-          : (!selectedSource || !selectedDest) && !(err as Error).message.startsWith("door.")
-            ? "door.searchFailed"
-            : (err as Error).message,
-      )
-    } finally {
-      submitting.current = false
-      setLoading(false)
-    }
-  }, [from, to, selectedSource, selectedDest, setParams, mapsPlaceLabel])
+      // Under construction: trains pass without stopping, so it can't start or end a journey.
+      const closed = [selectedSource, selectedDest].find((s) => stationStatus(s) === "construction")
+      if (closed) {
+        setError(`routes.closedEnd|${closed}`)
+        return
+      }
+
+      submitting.current = true
+      setLoading(true)
+      setError("")
+      setOptions([])
+      setOptionIndex(0)
+
+      const post = async (path: string, payload: unknown) => {
+        const res = await fetch(`${API_URL}${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+        const body = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(body.error || "error.generic")
+        return body
+      }
+
+      try {
+        const [origin, destination] = await Promise.all([
+          resolveJourneyInput(from, mapsPlaceLabel),
+          resolveJourneyInput(to, mapsPlaceLabel),
+        ])
+        setFrom(origin)
+        setTo(destination)
+        const result = (await post("/api/journey", { from: origin.point, to: destination.point })) as {
+          options: DoorJourney[]
+          status: string
+        }
+        if (!result.options.length) {
+          setError(result.status === "noStations" ? "door.noStations" : "door.noService")
+          return
+        }
+        const active = preferredOptionIndex(result.options, travelPreference())
+        setOptions(result.options)
+        setOptionIndex(active)
+        if (selectedSource && selectedDest) {
+          const trip = result.options[active]!
+          recordCommuteEstimate({ from: trip.boarding, to: trip.alighting }, trip, Date.now())
+          setRecent(saveRecent(selectedSource, selectedDest))
+          setParams({ from: selectedSource, to: selectedDest }, { replace: true })
+        } else {
+          setParams({}, { replace: true })
+        }
+      } catch (err) {
+        setError(
+          err instanceof TypeError
+            ? "error.unreachable"
+            : (!selectedSource || !selectedDest) && !(err as Error).message.startsWith("door.")
+              ? "door.searchFailed"
+              : (err as Error).message,
+        )
+      } finally {
+        submitting.current = false
+        setLoading(false)
+      }
+    },
+    [setParams, mapsPlaceLabel],
+  )
+
+  const runJourney = (origin: JourneyInputValue, destination: JourneyInputValue) => {
+    setFrom(origin)
+    setTo(destination)
+    clearResults()
+    void handleProceed(origin, destination)
+  }
+
+  const runStations = ({ from, to }: Journey) => runJourney(stationInput(from), stationInput(to))
 
   // Arriving from the home planner, a shared link or a recent journey: run the search straight away.
   const autoRan = useRef(false)
-  const [pendingRun, setPendingRun] = useState<{ from: string; to: string } | null>(null)
-  useEffect(() => {
-    if (pendingRun && selectedSource === pendingRun.from && selectedDest === pendingRun.to) {
-      setPendingRun(null)
-      handleProceed()
-    }
-  }, [pendingRun, selectedSource, selectedDest, handleProceed])
   useEffect(() => {
     if (!autoRan.current && prefill?.from.text && prefill?.to.text) {
       autoRan.current = true
-      handleProceed()
+      void handleProceed(prefill.from, prefill.to)
     }
   }, [prefill, handleProceed])
   useEffect(() => {
@@ -344,6 +369,7 @@ const RoutesInfo = () => {
       <div className="mx-auto max-w-7xl px-5 mt-6">
         {/* Form Card */}
         <div className="rounded-lg bg-surface-1 border border-line-200 p-6">
+          <SavedRoutes routes={personalization.routes} run={runStations} disabled={loading} />
           {recent.length > 0 && (
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-600">
@@ -354,7 +380,7 @@ const RoutesInfo = () => {
                   key={`${j.from}>${j.to}`}
                   type="button"
                   disabled={loading}
-                  onClick={() => runRecent(j.from, j.to)}
+                  onClick={() => runStations(j)}
                   className="rounded-full border border-line-200 bg-surface-0 px-3 py-1 text-xs font-medium text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
                 >
                   {localName(j.from)} → {localName(j.to)}
@@ -365,7 +391,7 @@ const RoutesInfo = () => {
           <form
             onSubmit={(event) => {
               event.preventDefault()
-              void handleProceed()
+              void handleProceed(from, to)
             }}
           >
             <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
@@ -395,8 +421,28 @@ const RoutesInfo = () => {
                 allowFutureStations
               />
             </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <p className="text-xs text-ink-600">{t("door.inputHint")}</p>
+              <label className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink-900">
+                {t("personal.travelPreference")}
+                <select
+                  value={personalization.preference}
+                  onChange={(event) => {
+                    const value = TRAVEL_PREFERENCES.find((item) => item === event.target.value)
+                    if (value) setTravelPreference(value)
+                  }}
+                  disabled={!personalizationReady}
+                  className="min-h-10 rounded-md border border-line-200 bg-surface-0 px-2 text-sm text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  {TRAVEL_PREFERENCES.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`door.${value}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="mt-3 flex justify-end">
               <button
                 type="submit"
                 disabled={loading}
@@ -423,12 +469,23 @@ const RoutesInfo = () => {
         {doorTrip && displayedRoute && !loading && (
           <div ref={resultRef} tabIndex={-1} className="mt-6 space-y-6 outline-none">
             <DoorJourneySummary options={options} active={optionIndex} select={setOptionIndex}>
-              {selectedSource && selectedDest && (
+              {routeToSave && (
                 <button
                   type="button"
-                  onClick={share}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-line-200 bg-surface-1 px-2.5 py-1 text-xs font-semibold text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className={resultActionClass}
+                  aria-pressed={isSaved}
+                  disabled={!personalizationReady || isSaved}
+                  onClick={() => saveRoute(routeToSave)}
                 >
+                  <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
+                  {t(isSaved ? "personal.saved" : "personal.saveRoute")}
+                </button>
+              )}
+              <button type="button" className={resultActionClass} onClick={() => runJourney(to, from)}>
+                <ArrowRightLeft size={14} aria-hidden="true" /> {t("personal.reverseJourney")}
+              </button>
+              {selectedSource && selectedDest && (
+                <button type="button" onClick={share} className={resultActionClass}>
                   {copied ? <Check size={14} className="text-go-600" /> : <Share2 size={14} strokeWidth={1.75} />}
                   {copied ? t("routes.copied") : t("routes.share")}
                 </button>
