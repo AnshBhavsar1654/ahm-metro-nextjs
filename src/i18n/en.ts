@@ -433,6 +433,8 @@ export default {
   "offline.tools": "Offline metro tools",
   "offline.freshness": "Timetable effective {effective} · Last checked {checked} (IST)",
   "offline.downloadFailed": "The offline download didn’t finish. Try again when your connection is stable.",
+  "offline.packageUnavailable": "The offline files are unavailable or out of date. Try again after the app updates.",
+  "offline.storageFull": "There’s not enough browser storage for the offline files. Free up some space and try again.",
   "offline.updateFailed": "Couldn’t check for updates. Your previous download is still available.",
   "offline.connectToDownload": "Connect to the internet to download the metro tools.",
   "offline.scope": "Plan between metro stations. Street maps, address search and walking directions need a connection.",

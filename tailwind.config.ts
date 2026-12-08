@@ -18,7 +18,8 @@ const config = {
         // chrome = the navbar only.
         chrome: { 900: token("chrome-900"), 700: token("chrome-700") },
         accent: token("accent"),
-        alert: { 600: token("alert-600") },
+        outline: token("outline"),
+        alert: { 600: token("alert-600"), base: token("alert-base") },
         go: { 600: token("go-600") },
       },
       fontFamily: {

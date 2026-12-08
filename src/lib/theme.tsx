@@ -36,7 +36,7 @@ export const ThemeProvider = ({ initialTheme, children }: { initialTheme: Theme 
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark")
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0A0C11" : "#FAFBF8")
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#182027" : "#E3E6E7")
   }, [theme])
 
   // Until the rider picks a theme themselves, follow the operating system.
@@ -73,8 +73,8 @@ export type MapPalette = { ink: string; route: string; fill: string; neutral: st
 
 // Colours for things drawn outside Tailwind (Leaflet markers and polylines). Stable objects, safe in hook deps.
 const PALETTES: Record<Theme, MapPalette> = {
-  light: { ink: "#12151B", route: "#0E2340", fill: "#FFFFFF", neutral: "#4B5160" },
-  dark: { ink: "#E8EAEE", route: "#8DB4F0", fill: "#171C25", neutral: "#A0A7B4" },
+  light: { ink: "#202B34", route: "#304C64", fill: "#EFF0EC", neutral: "#515C63" },
+  dark: { ink: "#E8EBEC", route: "#A7BED4", fill: "#222C34", neutral: "#B5BFC6" },
 }
 
 export const mapPalette = (theme: string): MapPalette => PALETTES[theme as Theme] || PALETTES.light

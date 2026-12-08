@@ -4,7 +4,13 @@ const ENTRY_PATH = "/offline/index.html"
 const POINTER = "/offline/active-pack"
 const CACHE_PREFIX = "ahmedabad-metro-offline-pack-"
 const APP_PATHS = new Set(["/offline", "/offline/", ENTRY_PATH])
-const ICONS = new Set(["/logo192.png", "/logo512.png", "/manifest.json"])
+
+class OfflineDownloadError extends Error {
+  constructor(code) {
+    super(code)
+    this.code = code
+  }
+}
 
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()))
 
@@ -13,11 +19,12 @@ function isTimetable(path) {
 }
 
 function isAsset(path) {
-  return path === ENTRY_PATH || ICONS.has(path) || /^\/offline\/assets\/[\w.-]+\.(js|css)$/.test(path)
+  return path === ENTRY_PATH || /^\/offline\/assets\/[\w.-]+\.(js|css)$/.test(path)
 }
 
 function validatePack(pack) {
   if (
+    !pack ||
     !/^[a-f0-9]{24}$/.test(pack.version) ||
     !isTimetable(pack.release?.pdf ?? "") ||
     !/^\d{4}-\d{2}-\d{2}$/.test(pack.release?.effectiveDate ?? "") ||
@@ -32,7 +39,7 @@ function validatePack(pack) {
         /^[a-f0-9]{64}$/.test(digest),
     )
   )
-    throw new Error("Invalid offline package")
+    throw new OfflineDownloadError("package")
   const paths = pack.assets.map(({ path }) => path)
   if (
     !paths.includes(ENTRY_PATH) ||
@@ -40,7 +47,7 @@ function validatePack(pack) {
     !paths.some((path) => path.endsWith(".js")) ||
     !paths.some((path) => path.endsWith(".css"))
   ) {
-    throw new Error("Incomplete offline package")
+    throw new OfflineDownloadError("package")
   }
   return pack
 }
@@ -74,7 +81,7 @@ async function downloadedStatus() {
 
 async function fetchChecked(path) {
   const response = await fetch(path, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20_000) })
-  if (!response.ok || response.status !== 200) throw new Error("Offline download failed")
+  if (!response.ok || response.status !== 200) throw new OfflineDownloadError("package")
   return response
 }
 
@@ -83,7 +90,7 @@ async function verifiedAsset(asset) {
   const body = await response.clone().arrayBuffer()
   const digest = await crypto.subtle.digest("SHA-256", body)
   const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")
-  if (body.byteLength !== asset.size || hex !== asset.digest) throw new Error("Offline asset changed during download")
+  if (body.byteLength !== asset.size || hex !== asset.digest) throw new OfflineDownloadError("package")
   return response
 }
 
@@ -95,7 +102,7 @@ function reportProgress(files, total) {
 }
 
 async function downloadPack() {
-  const pack = validatePack(await (await fetchChecked(PACK_PATH)).json())
+  const pack = validatePack(await (await fetchChecked(PACK_PATH)).json().catch(() => null))
   const old = await readPointer()
   const active = (await isComplete(old?.active)) ? old.active : null
   const previous = active ?? ((await isComplete(old?.previous)) ? old.previous : null)
@@ -152,8 +159,10 @@ self.addEventListener("message", (event) => {
           download = undefined
         })
         port.postMessage({ status: await download })
-      } catch {
-        port.postMessage({ failed: true })
+      } catch (error) {
+        const code =
+          error instanceof OfflineDownloadError ? error.code : error?.name === "QuotaExceededError" ? "storage" : "connection"
+        port.postMessage({ failed: true, code })
       } finally {
         listeners.delete(port)
         port.close()

@@ -245,7 +245,7 @@ export function JourneyLocationInput({
           </button>
         )}
       </div>
-      <div className="flex min-h-12 items-center gap-2 rounded-md border border-line-200 bg-surface-0 px-3 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
+      <div className="flex min-h-12 items-center gap-2 rounded-md border border-outline bg-surface-0 px-3 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
         {value.point?.kind === "station" ? (
           <TrainFront size={17} className="shrink-0 text-accent" aria-hidden="true" />
         ) : (
@@ -300,7 +300,7 @@ export function JourneyLocationInput({
               onChange({ text: "" })
               document.getElementById(id)?.focus()
             }}
-            className="rounded p-1 text-ink-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-accent"
+            className="-mr-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded text-ink-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-accent"
           >
             <X size={16} />
           </button>

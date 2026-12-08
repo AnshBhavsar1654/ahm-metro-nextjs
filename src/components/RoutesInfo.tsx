@@ -8,7 +8,7 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png"
 import markerIcon from "leaflet/dist/images/marker-icon.png"
 import markerShadow from "leaflet/dist/images/marker-shadow.png"
 import { useSearchParams } from "@/lib/router"
-import { Route, TrainFront, Map, ArrowRightLeft, Bookmark, Share2, Check, History } from "lucide-react"
+import { Route, TrainFront, Map, ArrowRightLeft, Bookmark, Share2, Check, History, CircleAlert } from "lucide-react"
 import PageHeader from "./PageHeader"
 import BaseTiles from "./BaseTiles"
 import RouteTrain from "./RouteTrain"
@@ -401,66 +401,50 @@ const RoutesInfo = () => {
     <div className="bg-surface-0 min-h-screen pb-10">
       <PageHeader title={t("routes.title")} subtitle={t("door.subtitle")} />
 
-      <div className="mx-auto max-w-7xl px-5 mt-6">
-        {/* Form Card */}
-        <div className="rounded-lg bg-surface-1 border border-line-200 p-6">
-          <SavedRoutes routes={personalization.routes} run={runStations} disabled={loading} />
-          {recent.length > 0 && (
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-600">
-                <History size={14} strokeWidth={1.75} /> {t("common.recent")}
-              </span>
-              {recent.map((j) => (
-                <button
-                  key={`${j.from}>${j.to}`}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => runStations(j)}
-                  className="rounded-full border border-line-200 bg-surface-0 px-3 py-1 text-xs font-medium text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
-                >
-                  {localName(j.from)} → {localName(j.to)}
-                </button>
-              ))}
-            </div>
-          )}
+      <div className="mx-auto mt-5 max-w-7xl px-5">
+        <div className="rounded-xl border border-line-200 bg-surface-1 p-4 sm:p-5">
           <form
             onSubmit={(event) => {
               event.preventDefault()
               void handleProceed(from, to)
             }}
           >
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-              <JourneyLocationInput
-                label={t("common.from")}
-                value={from}
-                onChange={changeFrom}
-                stations={ALL_STATIONS}
-                disabled={loading}
-                allowFutureStations
-                stationOnly={!online}
-                showShortcuts
-              />
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end">
+              <div className="journey-origin min-w-0 sm:col-start-1 sm:row-start-1">
+                <JourneyLocationInput
+                  label={t("common.from")}
+                  value={from}
+                  onChange={changeFrom}
+                  stations={ALL_STATIONS}
+                  disabled={loading}
+                  allowFutureStations
+                  stationOnly={!online}
+                  showShortcuts
+                />
+              </div>
               <button
                 type="button"
                 onClick={swapStations}
                 disabled={loading}
                 aria-label={t("routes.swap")}
-                className="justify-self-end inline-flex h-11 w-11 items-center justify-center rounded-md border border-line-200 bg-surface-0 text-ink-900 hover:bg-line-100 focus-visible:outline focus-visible:outline-accent sm:mb-0.5"
+                className="col-start-2 row-span-2 row-start-1 inline-flex h-11 w-11 self-center items-center justify-center rounded-md border border-outline bg-surface-0 text-ink-900 hover:bg-chrome-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:row-span-1 sm:mb-0.5 sm:self-end"
               >
                 <ArrowRightLeft strokeWidth={1.5} size={18} aria-hidden="true" />
               </button>
-              <JourneyLocationInput
-                label={t("common.to")}
-                value={to}
-                onChange={changeTo}
-                stations={ALL_STATIONS}
-                disabled={loading}
-                allowFutureStations
-                stationOnly={!online}
-                showShortcuts
-              />
+              <div className="journey-destination col-start-1 row-start-2 min-w-0 sm:col-start-3 sm:row-start-1">
+                <JourneyLocationInput
+                  label={t("common.to")}
+                  value={to}
+                  onChange={changeTo}
+                  stations={ALL_STATIONS}
+                  disabled={loading}
+                  allowFutureStations
+                  stationOnly={!online}
+                  showShortcuts
+                />
+              </div>
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
               <p className="text-xs text-ink-600">{t(online ? "door.inputHint" : "offline.scope")}</p>
               <label className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink-900">
                 {t("personal.travelPreference")}
@@ -471,7 +455,7 @@ const RoutesInfo = () => {
                     if (value) setTravelPreference(value)
                   }}
                   disabled={!personalizationReady}
-                  className="min-h-10 rounded-md border border-line-200 bg-surface-0 px-2 text-sm text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  className="min-h-11 max-w-full rounded-md border border-outline bg-surface-0 px-2 text-sm text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   {TRAVEL_PREFERENCES.map((value) => (
                     <option key={value} value={value}>
@@ -480,21 +464,42 @@ const RoutesInfo = () => {
                   ))}
                 </select>
               </label>
-            </div>
-            <div className="mt-3 flex justify-end">
-              <button
-                type="submit"
-                disabled={loading}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-navy-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 sm:w-auto"
-              >
+              <button type="submit" disabled={loading} className="journey-action w-full sm:w-auto">
                 <Route size={16} aria-hidden="true" /> {t(loading ? "door.planning" : "door.find")}
               </button>
             </div>
           </form>
 
+          {(personalization.routes.length > 0 || recent.length > 0) && (
+            <div className="mt-4 border-t border-line-200 pt-4">
+              <SavedRoutes routes={personalization.routes} run={runStations} disabled={loading} />
+              {recent.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-600">
+                    <History size={14} strokeWidth={1.75} /> {t("common.recent")}
+                  </span>
+                  {recent.map((j) => (
+                    <button
+                      key={`${j.from}>${j.to}`}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => runStations(j)}
+                      className="min-h-9 rounded-md border border-line-200 bg-surface-0 px-3 py-1 text-xs font-medium text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+                    >
+                      {localName(j.from)} → {localName(j.to)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {error && (
-            <div role="alert" className="mt-5 rounded-md border-l-4 border-alert-600 bg-surface-0 px-4 py-3 text-sm text-ink-900">
-              {showError(error)}
+            <div
+              role="alert"
+              className="mt-4 flex items-start gap-2 rounded-md border border-alert-base bg-alert-base/10 px-3 py-2.5 text-sm text-alert-600"
+            >
+              <CircleAlert size={17} className="mt-0.5 shrink-0" aria-hidden="true" /> {showError(error)}
             </div>
           )}
         </div>
@@ -506,7 +511,7 @@ const RoutesInfo = () => {
         )}
 
         {doorTrip && displayedRoute && !loading && (
-          <div ref={resultRef} tabIndex={-1} className="mt-6 space-y-6 outline-none">
+          <div ref={resultRef} tabIndex={-1} className="mt-6 scroll-mt-20 space-y-6 outline-none">
             {localResult && (
               <p role="status" className="text-sm text-ink-600">
                 {t("offline.localResult")}

@@ -149,10 +149,7 @@ export default function OfflineMetro() {
               allowFutureStations
             />
           </div>
-          <button
-            type="submit"
-            className="mt-4 min-h-11 rounded-md bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          >
+          <button type="submit" className="journey-action mt-4">
             {t("door.find")}
           </button>
         </form>

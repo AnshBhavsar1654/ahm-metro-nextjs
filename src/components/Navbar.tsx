@@ -32,20 +32,26 @@ function Navbar() {
   }, [pathname])
 
   const desktopClass = (to: string) =>
-    "flex items-center gap-2 whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-medium transition-colors " +
+    "flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent " +
     (pathname === to
-      ? "border-ink-900 text-ink-900"
+      ? "border-accent font-semibold text-accent"
       : "border-transparent text-ink-600 hover:bg-chrome-700/50 hover:text-ink-900")
 
   const mobileClass = (to: string) =>
-    "flex items-center gap-3 border-b border-line-200 px-4 py-3 text-base font-medium transition-colors " +
-    (pathname === to ? "bg-chrome-700 text-ink-900" : "text-ink-600 hover:bg-chrome-700/50 hover:text-ink-900")
+    "flex min-h-11 items-center gap-3 border-b border-line-200 px-4 py-3 text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent " +
+    (pathname === to ? "bg-chrome-700 font-semibold text-accent" : "text-ink-600 hover:bg-chrome-700/50 hover:text-ink-900")
 
   return (
     <nav className="fixed top-0 z-[2000] w-full border-b border-line-200 bg-chrome-900" aria-label={t("nav.main")}>
       <div className="relative mx-auto flex min-h-[64px] max-w-7xl items-center justify-between px-5 py-3">
-        <Link href="/" className="flex shrink-0 items-center gap-2 text-ink-900 no-underline">
-          <Image src="/logo.png" alt={t("app.name")} width={40} height={40} className="h-10 w-10" priority />
+        <Link
+          href="/"
+          className="flex min-w-0 items-center gap-2 rounded text-ink-900 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <Image src="/logo.png" alt={t("app.name")} width={33} height={40} className="h-10 w-auto shrink-0" priority />
+          <span className="max-w-[10rem] truncate text-sm font-semibold xl:hidden" aria-hidden="true">
+            {t("app.name")}
+          </span>
         </Link>
 
         <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center xl:flex">

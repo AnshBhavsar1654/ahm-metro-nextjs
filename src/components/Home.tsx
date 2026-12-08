@@ -76,7 +76,6 @@ const NETWORK_FACTS = [
     icon: GitBranch,
     value: String(LINES.length),
     label: "home.fact.lines",
-    badges: true,
     note: "home.fact.linesNote",
     vars: { n: RUNNING_LINES, m: LINES.length - RUNNING_LINES },
   },
@@ -108,14 +107,14 @@ const Clock = () => {
     return () => clearInterval(timer)
   }, [])
 
+  if (!now) return null
+  const timeZone = "Asia/Kolkata"
   return (
-    <div>
-      <div className="text-sm text-white/90">
-        {now ? now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "\u00a0"}
-      </div>
-      <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-        {now ? now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }) : "\u00a0"}
-      </div>
+    <div className="flex flex-wrap items-baseline gap-x-2 text-sm text-white/90">
+      <span>{now.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", timeZone })}</span>
+      <time dateTime={now.toISOString()} className="font-mono font-medium tabular-nums text-white">
+        {now.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone })}
+      </time>
     </div>
   )
 }
@@ -130,11 +129,10 @@ const ServiceStatus = () => {
   }, [])
   return (
     <div>
-      <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-sm backdrop-blur-sm">
-        <span className={`h-2 w-2 rounded-full ${running ? "bg-go-600" : "bg-white/50"}`} aria-hidden="true" />
+      <div className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-navy-900 px-2.5 py-1.5 text-sm font-semibold text-white">
+        <span className={`h-2 w-2 shrink-0 rounded-full ${running ? "bg-[#81DBAA]" : "bg-[#FCBB79]"}`} aria-hidden="true" />
         {running ? t("home.running") : t("home.closed")}
       </div>
-      {!running && <p className="mt-3 text-sm text-white/80">{t("home.coldStart")}</p>}
     </div>
   )
 }
@@ -174,25 +172,20 @@ const Weather = () => {
   if (!weather) return null
   const Icon = WEATHER_ICONS[weather.condition] || Cloud
   return (
-    <div className="flex items-center gap-3">
-      <Icon strokeWidth={1.5} size={30} aria-hidden="true" />
-      <div className="text-left">
-        <div className="font-mono text-xl font-semibold tabular-nums">{weather.temp}°C</div>
-        <div className="text-sm text-white/80">
-          {t("home.weatherPlace", {
-            condition:
-              t(`weather.${weather.condition}`) === `weather.${weather.condition}`
-                ? weather.condition.toLowerCase()
-                : t(`weather.${weather.condition}`),
-          })}
-        </div>
-      </div>
+    <div className="flex flex-wrap items-center gap-x-2 text-sm text-white/90">
+      <Icon strokeWidth={1.75} size={16} aria-hidden="true" />
+      <span className="font-mono font-medium tabular-nums text-white">{weather.temp}°C</span>
+      <span>
+        {t("home.weatherPlace", {
+          condition:
+            t(`weather.${weather.condition}`) === `weather.${weather.condition}`
+              ? weather.condition.toLowerCase()
+              : t(`weather.${weather.condition}`),
+        })}
+      </span>
     </div>
   )
 }
-
-const selectClass =
-  "w-full rounded-md border border-line-200 bg-surface-1 px-3 py-2.5 text-sm text-ink-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-line-100"
 
 // The primary task, right on the hero: pick two stations and jump to the planner with the result.
 const JourneyPlanner = () => {
@@ -212,23 +205,29 @@ const JourneyPlanner = () => {
           router.push("/routes")
         }
       }}
-      className="rounded-lg border border-line-200 bg-surface-1 p-4 text-left shadow-lg"
+      className="rounded-xl border border-line-200 bg-surface-1 p-4 text-ink-900 sm:p-5"
       aria-label={t("home.planAria")}
     >
-      <div className="mb-3 font-sans text-base font-semibold text-ink-900">{t("home.where")}</div>
-      <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
-        <JourneyLocationInput
-          label={t("common.from")}
-          value={from}
-          onChange={setFrom}
-          stations={ALL_STATIONS}
-          allowFutureStations
-        />
-        <JourneyLocationInput label={t("common.to")} value={to} onChange={setTo} stations={ALL_STATIONS} allowFutureStations />
-        <button
-          type="submit"
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+        <Route size={20} className="shrink-0 text-accent" aria-hidden="true" /> {t("home.where")}
+      </h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="journey-origin min-w-0">
+          <JourneyLocationInput
+            label={t("common.from")}
+            value={from}
+            onChange={setFrom}
+            stations={ALL_STATIONS}
+            allowFutureStations
+          />
+        </div>
+        <div className="journey-destination min-w-0">
+          <JourneyLocationInput label={t("common.to")} value={to} onChange={setTo} stations={ALL_STATIONS} allowFutureStations />
+        </div>
+      </div>
+      <div className="mt-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+        <p className="hidden max-w-60 text-xs leading-relaxed text-ink-600 sm:block">{t("door.inputHint")}</p>
+        <button type="submit" className="journey-action w-full sm:w-auto">
           {t("door.find")} <ArrowRight strokeWidth={1.75} size={16} aria-hidden="true" />
         </button>
       </div>
@@ -243,15 +242,15 @@ const RecentJourneys = () => {
   useEffect(() => setRecent(loadRecent()), [])
   if (!recent.length) return null
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
-      <span className="inline-flex items-center gap-1.5 text-white/80">
+    <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+      <span className="inline-flex items-center gap-1.5 rounded-md bg-navy-900 px-2 py-1 text-white">
         <History size={14} strokeWidth={1.75} /> {t("common.recent")}
       </span>
       {recent.slice(0, 3).map((j) => (
         <Link
           key={`${j.from}>${j.to}`}
           href={`/routes?${new URLSearchParams({ from: j.from, to: j.to })}`}
-          className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-white backdrop-blur-sm transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="inline-flex min-h-9 items-center rounded-md border border-line-200 bg-surface-1 px-3 py-1 font-medium text-ink-900 transition-colors hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {station(j.from)} → {station(j.to)}
         </Link>
@@ -271,80 +270,85 @@ const Home = () => {
 
   return (
     <div className="flex min-h-full w-full flex-col bg-surface-0">
-      <section className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col">
-        <Image className="object-cover" src={cover} alt="" fill priority sizes="100vw" />
-        <div className="absolute inset-0 bg-navy-900/60" aria-hidden="true" />
+      <div className="isolate grid grid-cols-[minmax(1.25rem,1fr)_minmax(0,76rem)_minmax(1.25rem,1fr)] sm:grid-cols-[minmax(2rem,1fr)_minmax(0,76rem)_minmax(2rem,1fr)] lg:grid-cols-[minmax(2rem,1fr)_minmax(0,41rem)_minmax(0,35rem)_minmax(2rem,1fr)]">
+        <div className="relative col-span-full row-start-1 row-end-2 bg-navy-900">
+          <Image className="object-cover object-[60%_center]" src={cover} alt="" fill priority sizes="100vw" />
+          <div className="journey-hero-shade absolute inset-0" aria-hidden="true" />
+        </div>
 
-        <div className="relative z-10 flex flex-1 items-center justify-center px-5 pb-24 pt-12">
-          <div className="w-full max-w-3xl text-center text-white">
-            <h1 className="font-sans text-4xl font-light tracking-tight drop-shadow-lg sm:text-5xl">{t("home.welcome")}</h1>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-              <Clock />
-              <Weather />
-            </div>
-            <div className="mt-4">
-              <ServiceStatus />
-            </div>
-
-            <div className="mt-8">
-              <JourneyPlanner />
-              <YourCommute />
-              <OfflineDownload />
-              <RecentJourneys />
-            </div>
-
-            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {QUICK_LINKS.map(({ to, icon: Icon, title, subtitle }) => (
-                <li key={to}>
-                  <Link
-                    href={to}
-                    className="flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-4 text-center backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  >
-                    <Icon strokeWidth={1.75} size={24} />
-                    <span className="text-sm font-semibold">{t(title)}</span>
-                    <span className="text-xs text-white/70">{t(subtitle)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        <section className="relative col-start-2 row-start-1 min-w-0 pb-6 pt-9 text-white sm:pt-12 lg:min-h-[30rem] lg:self-center lg:pb-12 lg:pr-12">
+          <h1 className="max-w-xl text-4xl font-semibold tracking-[-0.035em] sm:text-5xl xl:text-6xl">{t("app.name")}</h1>
+          <p className="mt-3 max-w-lg text-base leading-relaxed text-white/90">{t("door.subtitle")}</p>
+          <div className="mb-5 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mb-6">
+            <ServiceStatus />
+            <Clock />
+            <Weather />
           </div>
+          <JourneyPlanner />
+          <RecentJourneys />
+        </section>
+
+        <div className="relative z-10 col-start-2 row-start-2 min-w-0 pb-3 lg:col-start-3 lg:row-start-1 lg:self-end lg:pb-12 lg:pt-6">
+          <YourCommute />
+          <OfflineDownload />
+          <Link
+            href="/stations"
+            className="mt-3 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-line-200 bg-surface-1 px-3 py-2.5 text-ink-900 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:focus-visible:outline-white"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              {t("home.network.open")} <ArrowRight size={16} aria-hidden="true" />
+            </span>
+            <span className="flex gap-1.5" aria-hidden="true">
+              {LINES.map((line) => (
+                <LineBadge key={line.id} line={line.id} size="sm" />
+              ))}
+            </span>
+          </Link>
+        </div>
+
+        <div className="col-span-full row-start-3 border-y border-line-200 bg-surface-1 lg:row-start-2 lg:border-t-0">
+          <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 px-5 py-1.5 sm:gap-x-6 sm:px-8 lg:grid-cols-4">
+            {QUICK_LINKS.map(({ to, icon: Icon, title, subtitle }) => (
+              <li key={to} className="min-w-0">
+                <Link
+                  href={to}
+                  className="flex min-h-14 items-center gap-2.5 rounded px-1 py-2 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <Icon className="shrink-0 text-accent" strokeWidth={1.75} size={19} aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{t(title)}</span>
+                    <span className="block text-xs text-ink-600">{t(subtitle)}</span>
+                  </span>
+                  <ChevronRight size={14} className="hidden shrink-0 text-ink-600 sm:block" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <section className="px-5 pt-7 sm:px-8" aria-label={t("home.glance")}>
+        <div className="mx-auto max-w-[76rem] border-y border-line-200">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-5 py-5 lg:grid-cols-4 lg:divide-x lg:divide-line-200">
+            {NETWORK_FACTS.map(({ icon: Icon, value, unit, label, note, vars }) => (
+              <li key={label} className="flex min-w-0 items-start gap-2.5 lg:px-4 lg:first:pl-0">
+                <Icon className="mt-0.5 shrink-0 text-ink-600" strokeWidth={1.75} size={18} aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="font-mono text-xl font-semibold leading-none tabular-nums sm:text-2xl">
+                    {value}
+                    {unit && <span className="ml-1 text-xs font-medium text-ink-600">{t(unit)}</span>}
+                  </div>
+                  <div className="mt-1.5 text-sm font-semibold">{t(label)}</div>
+                  {note && <div className="mt-0.5 text-xs text-ink-600">{t(note, vars)}</div>}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Network at a glance: cards that overlap the bottom of the hero. */}
-      <section className="relative z-10 -mt-14 px-5" aria-label={t("home.glance")}>
-        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {NETWORK_FACTS.map(({ icon: Icon, value, unit, label, note, badges, vars }) => (
-            <li
-              key={label}
-              className="flex items-start gap-3 rounded-lg border border-line-200 bg-surface-1 p-4 shadow-lg sm:gap-4 sm:p-5"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-navy-100 text-accent sm:h-11 sm:w-11">
-                <Icon strokeWidth={1.75} size={20} />
-              </span>
-              <div className="min-w-0">
-                <div className="font-mono text-2xl font-semibold leading-none tabular-nums text-ink-900 sm:text-3xl">
-                  {value}
-                  {unit && <span className="ml-1 text-base font-medium text-ink-600">{t(unit)}</span>}
-                </div>
-                <div className="mt-1.5 text-sm font-medium text-ink-900">{t(label)}</div>
-                {badges && (
-                  <div className="-ml-[52px] mt-1.5 flex justify-center gap-1 sm:ml-0 sm:justify-start">
-                    {LINES.map((l) => (
-                      <LineBadge key={l.id} line={l.id} size="sm" />
-                    ))}
-                  </div>
-                )}
-                {note && <div className="mt-0.5 text-xs text-ink-600">{t(note, vars)}</div>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="px-5 pt-14">
-        <div className="mx-auto max-w-6xl">
+      <section className="px-5 pt-10 sm:px-8">
+        <div className="mx-auto max-w-[76rem]">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-sans text-xl font-semibold text-ink-900">{t("home.network.title")}</h2>
@@ -356,12 +360,12 @@ const Home = () => {
               {t("home.network.open")} <ChevronRight size={16} />
             </Link>
           </div>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-5 grid gap-px overflow-hidden rounded-xl border border-line-200 bg-line-200 sm:grid-cols-2 lg:grid-cols-3">
             {LINES.map((line) => (
               <li key={line.id}>
                 <Link
                   href={`/stations?line=${line.id}`}
-                  className="group flex h-full flex-col rounded-lg border border-line-200 bg-surface-1 p-5 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="group flex h-full flex-col bg-surface-1 p-4 transition-colors hover:bg-chrome-700 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                 >
                   <div className="flex items-center gap-3">
                     <LineBadge line={line.id} size="lg" />
@@ -379,7 +383,7 @@ const Home = () => {
                       <div className="text-xs text-ink-600">{t(`corridor.${line.id}`)}</div>
                     </div>
                   </div>
-                  <div className="mt-4 text-sm text-ink-900">
+                  <div className="mt-3 text-sm text-ink-900">
                     {station(line.from)} <span className="text-ink-600">{t("common.toBetween")}</span> {station(line.to)}
                   </div>
                   <div className="mt-1 font-mono text-xs tabular-nums text-ink-600">
@@ -396,19 +400,19 @@ const Home = () => {
         </div>
       </section>
 
-      <section className="px-5 py-14">
-        <div className="mx-auto max-w-6xl">
+      <section className="px-5 py-12 sm:px-8">
+        <div className="mx-auto max-w-[76rem]">
           <h2 className="font-sans text-xl font-semibold text-ink-900">{t("home.tickets.title")}</h2>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid gap-x-6 gap-y-4 border-t border-line-200 pt-5 sm:grid-cols-2 lg:grid-cols-4">
             {TICKET_METHODS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-lg border border-line-200 bg-surface-1 p-6">
+              <div key={title} className="min-w-0 py-2">
                 <Icon strokeWidth={1.5} size={32} className="text-accent" />
                 <h3 className="mt-4 font-sans text-base font-semibold text-ink-900">{t(title)}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-ink-600">{t(text)}</p>
               </div>
             ))}
 
-            <div className="rounded-lg border border-line-200 bg-surface-1 p-6">
+            <div className="min-w-0 py-2">
               <Smartphone strokeWidth={1.5} size={32} className="text-accent" />
               <h3 className="mt-4 font-sans text-base font-semibold text-ink-900">{t("home.tickets.app")}</h3>
               <p className="mt-1 text-sm leading-relaxed text-ink-600">{t("home.tickets.appText")}</p>

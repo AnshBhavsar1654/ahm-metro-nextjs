@@ -8,7 +8,14 @@ export type OfflinePack = {
 }
 
 export type DownloadProgress = { files: number; total: number }
-type Reply = { status?: OfflinePack | null; failed?: boolean; progress?: DownloadProgress }
+export type OfflineFailure = "package" | "storage" | "connection"
+type Reply = { status?: OfflinePack | null; failed?: boolean; code?: OfflineFailure; progress?: DownloadProgress }
+
+export class OfflinePackError extends Error {
+  constructor(readonly code: OfflineFailure) {
+    super(code)
+  }
+}
 
 export async function offlinePack(
   action: "offline-status" | "offline-download",
@@ -39,7 +46,7 @@ export async function offlinePack(
         onProgress?.(data.progress)
       } else {
         close()
-        if (data.failed) reject(new Error("Offline download failed"))
+        if (data.failed) reject(new OfflinePackError(data.code ?? "connection"))
         else resolve(data.status ?? null)
       }
     }

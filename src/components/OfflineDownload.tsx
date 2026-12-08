@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { ArrowRight, Download } from "lucide-react"
 import { useI18n } from "@/i18n"
 import { useOnline } from "@/lib/online"
-import { offlinePack, type DownloadProgress, type OfflinePack } from "@/lib/offline-pack"
+import { OfflinePackError, offlinePack, type DownloadProgress, type OfflineFailure, type OfflinePack } from "@/lib/offline-pack"
 
 export default function OfflineDownload({ inOfflineTools = false }: { inOfflineTools?: boolean }) {
   const { t, locale } = useI18n()
@@ -14,7 +14,7 @@ export default function OfflineDownload({ inOfflineTools = false }: { inOfflineT
   const [pack, setPack] = useState<OfflinePack | null>(null)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<DownloadProgress>()
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<OfflineFailure | null>(null)
 
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !("caches" in window)) return
@@ -36,7 +36,7 @@ export default function OfflineDownload({ inOfflineTools = false }: { inOfflineT
   const download = async () => {
     setBusy(true)
     setProgress(undefined)
-    setFailed(false)
+    setFailure(null)
     try {
       const next = await offlinePack("offline-download", setProgress)
       if (inOfflineTools && next && next.version !== pack?.version) {
@@ -44,8 +44,8 @@ export default function OfflineDownload({ inOfflineTools = false }: { inOfflineT
       } else {
         setPack(next)
       }
-    } catch {
-      setFailed(true)
+    } catch (error) {
+      setFailure(error instanceof OfflinePackError ? error.code : "connection")
     } finally {
       setBusy(false)
     }
@@ -68,7 +68,7 @@ export default function OfflineDownload({ inOfflineTools = false }: { inOfflineT
           type="button"
           onClick={download}
           disabled={!ready || !online || busy}
-          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-line-200 bg-surface-0 px-3 text-sm font-semibold hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-outline bg-surface-1 px-3 text-sm font-semibold text-accent hover:border-accent hover:bg-surface-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
         >
           <Download size={16} aria-hidden="true" />
           {t(busy ? "offline.downloading" : pack ? "offline.update" : "offline.download")}
@@ -82,9 +82,17 @@ export default function OfflineDownload({ inOfflineTools = false }: { inOfflineT
           className="mt-3 h-2 w-full accent-accent"
         />
       )}
-      {failed && (
+      {failure && (
         <p role="alert" className="mt-3 text-sm text-alert-600">
-          {t(pack ? "offline.updateFailed" : "offline.downloadFailed")}
+          {t(
+            failure === "package"
+              ? "offline.packageUnavailable"
+              : failure === "storage"
+                ? "offline.storageFull"
+                : pack
+                  ? "offline.updateFailed"
+                  : "offline.downloadFailed",
+          )}
         </p>
       )}
       {pack && (

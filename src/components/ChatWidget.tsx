@@ -390,7 +390,7 @@ function ChatWidget() {
             <TrainFront strokeWidth={1.75} size={28} className="text-white" />
           )}
           {!isOpen && unread > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-alert-600 font-mono text-[10px] font-semibold text-white">
+            <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-surface-1 bg-alert-600 font-mono text-[10px] font-semibold text-surface-1">
               {unread}
             </span>
           )}

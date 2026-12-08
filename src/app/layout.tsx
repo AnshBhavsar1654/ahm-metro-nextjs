@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 }
 
-export const viewport: Viewport = { themeColor: "#FAFBF8" }
+export const viewport: Viewport = { themeColor: "#E3E6E7" }
 
 // Sets the theme class before the first paint (no flash), from the rider's choice or the operating system.
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_KEY}');if(t!=='dark'&&t!=='light')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.classList.toggle('dark',t==='dark')}catch(e){}})()`

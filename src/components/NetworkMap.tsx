@@ -88,22 +88,27 @@ const NetworkMap = ({ selected, onSelect, highlight = null, route = null }: Prop
           role="group"
           aria-label={t("diagram.aria")}
         >
-          {LINES.map((line) => (
-            <polyline
-              key={line.id}
-              points={linePoints(line.id)
-                .map((p) => p.join(","))
-                .join(" ")}
-              fill="none"
-              stroke={lineColor(line, theme)}
-              strokeWidth={9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={line.wip ? "14 10" : undefined}
-              opacity={dimLine(line.id) ? 0.15 : line.wip ? 0.85 : 1}
-              className="transition-opacity"
-            />
-          ))}
+          {LINES.map((line) => {
+            const points = linePoints(line.id)
+              .map((point) => point.join(","))
+              .join(" ")
+            const dash = line.wip ? "14 10" : undefined
+            const outline = theme !== "dark" && (line.id === "yellow" || line.id === "lightblue")
+            return (
+              <g
+                key={line.id}
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray={dash}
+                opacity={dimLine(line.id) ? 0.15 : 1}
+                className="transition-opacity"
+              >
+                {outline && <polyline points={points} stroke="rgb(var(--outline))" strokeWidth={11} />}
+                <polyline points={points} stroke={lineColor(line, theme)} strokeWidth={9} />
+              </g>
+            )
+          })}
 
           {Object.entries(STATION_POSITIONS).map(([name, { x: sx, y: sy, label }]) => {
             const lines = STATION_LINES[name]!
@@ -128,7 +133,7 @@ const NetworkMap = ({ selected, onSelect, highlight = null, route = null }: Prop
                     activate(name)
                   }
                 }}
-                className="cursor-pointer outline-none [&:focus-visible>.focus-ring]:opacity-100"
+                className="cursor-pointer outline-none focus-visible:opacity-100 [&:focus-visible>.focus-ring]:opacity-100"
                 opacity={dimStation(name) ? 0.3 : 1}
               >
                 <circle cx={sx} cy={sy} r={16} fill="transparent" />

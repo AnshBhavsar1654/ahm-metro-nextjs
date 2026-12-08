@@ -118,7 +118,7 @@ test("keeps the previous complete download when an update has a corrupt file", a
   const app = worker()
   const first = await app.message("offline-download")
   app.interruptUpdate()
-  expect(await app.message("offline-download")).toEqual({ failed: true })
+  expect(await app.message("offline-download")).toEqual({ failed: true, code: "package" })
   expect(await app.message("offline-status")).toEqual(first)
   app.disconnect()
   const calls = app.calls()
