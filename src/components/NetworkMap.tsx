@@ -39,7 +39,8 @@ const ZOOMS_AT = (zoom: number): number => ZOOMS[zoom]!
 const NetworkMap = ({ selected, onSelect, highlight = null, route = null }: Props) => {
   const { theme } = useTheme()
   const { t, station: localName, line: lineName } = useI18n()
-  const [zoom, setZoom] = useState(0)
+  const [zoom, setZoom] = useState<number | null>(0)
+  const scale = ZOOMS_AT(zoom ?? 0)
   const { x, y, width, height } = DIAGRAM_VIEWBOX
   const onRoute = route ? new Set(route) : null
 
@@ -54,7 +55,7 @@ const NetworkMap = ({ selected, onSelect, highlight = null, route = null }: Prop
         <button
           type="button"
           className={zoomButton}
-          onClick={() => setZoom((z) => Math.min(z + 1, ZOOMS.length - 1))}
+          onClick={() => setZoom((z) => Math.min((z ?? -1) + 1, ZOOMS.length - 1))}
           disabled={zoom === ZOOMS.length - 1}
           aria-label={t("diagram.zoomIn")}
         >
@@ -63,8 +64,8 @@ const NetworkMap = ({ selected, onSelect, highlight = null, route = null }: Prop
         <button
           type="button"
           className={`${zoomButton} border-y border-line-200`}
-          onClick={() => setZoom((z) => Math.max(z - 1, 0))}
-          disabled={zoom === 0}
+          onClick={() => setZoom((z) => (z === null || z === 0 ? null : z - 1))}
+          disabled={zoom === null}
           aria-label={t("diagram.zoomOut")}
         >
           <Minus strokeWidth={1.75} size={18} />
@@ -72,8 +73,8 @@ const NetworkMap = ({ selected, onSelect, highlight = null, route = null }: Prop
         <button
           type="button"
           className={zoomButton}
-          onClick={() => setZoom(0)}
-          disabled={zoom === 0}
+          onClick={() => setZoom(null)}
+          disabled={zoom === null}
           aria-label={t("diagram.fit")}
         >
           <Maximize2 strokeWidth={1.75} size={16} />
@@ -83,7 +84,7 @@ const NetworkMap = ({ selected, onSelect, highlight = null, route = null }: Prop
       <div className="max-h-[78vh] overflow-auto">
         <svg
           viewBox={`${x} ${y} ${width} ${height}`}
-          style={{ width: `${ZOOMS_AT(zoom) * 100}%`, minWidth: `${MIN_WIDTH * ZOOMS_AT(zoom)}px` }}
+          style={zoom === null ? { width: "100%", maxHeight: "78vh" } : { width: `${scale * 100}%`, minWidth: MIN_WIDTH * scale }}
           className="block select-none"
           role="group"
           aria-label={t("diagram.aria")}

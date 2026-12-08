@@ -432,9 +432,7 @@ const NearestStations = () => {
     accuracy === null ? "text-ink-900" : accuracy < 50 ? "text-go-600" : accuracy < 100 ? "text-ink-900" : "text-alert-600"
 
   const inputClass =
-    "w-full rounded-md border border-line-200 bg-surface-0 py-2.5 text-sm text-ink-900 placeholder:text-ink-300 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent"
-  const secondaryButton =
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-line-200 bg-surface-1 px-4 py-2.5 text-sm font-semibold text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    "min-h-11 w-full rounded-md border border-outline bg-surface-0 py-2.5 text-sm text-ink-900 placeholder:text-ink-600 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent"
 
   return (
     <div className="min-h-screen bg-surface-0 pb-10">
@@ -442,11 +440,11 @@ const NearestStations = () => {
 
       <div className="mx-auto mt-6 max-w-7xl px-5">
         <div className="rounded-lg border border-line-200 bg-surface-1 p-5">
-          <div className="flex flex-col gap-3 md:flex-row">
+          <label htmlFor="place-search" className="mb-1 block text-sm font-semibold text-ink-900">
+            {t("near.searchLabel")}
+          </label>
+          <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1" onClick={(e) => e.stopPropagation()}>
-              <label htmlFor="place-search" className="sr-only">
-                {t("near.searchLabel")}
-              </label>
               <Search
                 size={18}
                 strokeWidth={1.75}
@@ -540,7 +538,7 @@ const NearestStations = () => {
               type="button"
               onClick={locateMe}
               disabled={loading}
-              className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-60`}
+              className="journey-action shrink-0 disabled:cursor-not-allowed"
             >
               <LocateFixed size={16} strokeWidth={1.75} />
               {t("near.useLocation")}
@@ -561,36 +559,41 @@ const NearestStations = () => {
             ))}
           </div>
 
-          <form onSubmit={submitMapsLink} className="mt-5 border-t border-line-200 pt-4">
-            <label htmlFor="maps-link" className="mb-2 block text-sm font-semibold text-ink-900">
+          <details className="mt-4 border-t border-line-200 pt-3">
+            <summary className="w-fit cursor-pointer py-1 text-sm font-semibold text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
               {t("near.linkLabel")}
-            </label>
-            <div className="flex flex-col gap-3 md:flex-row">
-              <div className="relative flex-1">
-                <LinkIcon
-                  size={16}
-                  strokeWidth={1.75}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-600"
-                />
-                <input
-                  id="maps-link"
-                  type="url"
-                  value={mapsLink}
-                  onChange={(e) => setMapsLink(e.target.value)}
-                  placeholder="https://maps.app.goo.gl/..."
-                  className={`${inputClass} pl-9 pr-4`}
-                />
+            </summary>
+            <form onSubmit={submitMapsLink} className="mt-3">
+              <label htmlFor="maps-link" className="sr-only">
+                {t("near.linkLabel")}
+              </label>
+              <div className="flex flex-col gap-3 md:flex-row">
+                <div className="relative flex-1">
+                  <LinkIcon
+                    size={16}
+                    strokeWidth={1.75}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-600"
+                  />
+                  <input
+                    id="maps-link"
+                    type="url"
+                    value={mapsLink}
+                    onChange={(e) => setMapsLink(e.target.value)}
+                    placeholder="https://maps.app.goo.gl/..."
+                    className={`${inputClass} pl-9 pr-4`}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={resolvingLink || !mapsLink.trim()}
+                  className="shrink-0 rounded-md bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-ink-300"
+                >
+                  {resolvingLink ? t("near.finding") : t("near.useLink")}
+                </button>
               </div>
-              <button
-                type="submit"
-                disabled={resolvingLink || !mapsLink.trim()}
-                className="shrink-0 rounded-md bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-ink-300"
-              >
-                {resolvingLink ? t("near.finding") : t("near.useLink")}
-              </button>
-            </div>
-            <p className="mt-2 text-xs text-ink-600">{t("near.linkHelp")}</p>
-          </form>
+              <p className="mt-2 text-xs text-ink-600">{t("near.linkHelp")}</p>
+            </form>
+          </details>
         </div>
 
         <div className="mt-6">
@@ -614,40 +617,42 @@ const NearestStations = () => {
                 </p>
               )}
 
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <section>
-                  <h2 className="mb-4 font-sans text-lg font-semibold text-ink-900">
-                    {t("near.heading")}
-                    {placeName ? (
-                      <span className="font-normal text-ink-600"> {t("near.toPlace", { place: placeLabel(placeName) })}</span>
-                    ) : null}
-                  </h2>
+              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <section className="min-w-0 rounded-lg border border-line-200 bg-surface-1">
+                  <div className="border-b border-line-200 px-4 py-3">
+                    <h2 className="font-sans text-lg font-semibold text-ink-900">
+                      {t("near.heading")}
+                      {placeName ? (
+                        <span className="font-normal text-ink-600"> {t("near.toPlace", { place: placeLabel(placeName) })}</span>
+                      ) : null}
+                    </h2>
 
-                  {userLocation && placeName !== "near.centre" && (
-                    <button
-                      type="button"
-                      className="mb-4 min-h-11 rounded-md border border-line-200 bg-surface-1 px-4 text-sm font-semibold text-accent hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                      onClick={() => {
-                        passJourney({
-                          text: placeName || "Current location",
-                          point: { kind: "location", latitude: userLocation[0], longitude: userLocation[1] },
-                        })
-                        router.push("/routes")
-                      }}
-                    >
-                      {t("door.startHere")}
-                    </button>
-                  )}
+                    {userLocation && placeName !== "near.centre" && (
+                      <button
+                        type="button"
+                        className="mt-2 min-h-11 rounded-md border border-outline px-3 text-sm font-semibold text-accent hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                        onClick={() => {
+                          passJourney({
+                            text: placeName || "Current location",
+                            point: { kind: "location", latitude: userLocation[0], longitude: userLocation[1] },
+                          })
+                          router.push("/routes")
+                        }}
+                      >
+                        {t("door.startHere")}
+                      </button>
+                    )}
+                  </div>
                   {nearestStations.length === 0 ? (
-                    <div className="rounded-lg border border-line-200 bg-surface-1 p-8 text-center">
+                    <div className="p-6 text-center">
                       <p className="font-sans text-base font-semibold text-ink-900">{t("near.none")}</p>
                       <p className="mx-auto mt-1 max-w-md text-sm text-ink-600">{t("near.tryOther")}</p>
                     </div>
                   ) : (
-                    <ol className="grid gap-4">
+                    <ol className="divide-y divide-line-200">
                       {nearestStations.map((station, index) => (
-                        <li key={station.name} className="rounded-lg border border-line-200 bg-surface-1 p-5">
-                          <div className="flex gap-4">
+                        <li key={station.name} className="px-4 py-3">
+                          <div className="flex gap-3">
                             <span
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-sm font-semibold text-white"
                               style={{ backgroundColor: rankColors[index] }}
@@ -656,17 +661,15 @@ const NearestStations = () => {
                               {index + 1}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
-                                <h3 className="truncate font-sans text-base font-semibold text-ink-900">
-                                  {localName(station.name)}
-                                </h3>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="font-sans text-base font-semibold text-ink-900">{localName(station.name)}</h3>
                                 <span className="flex shrink-0 gap-1">
                                   {(STATION_LINES[station.name] || []).map((id) => (
                                     <LineBadge key={id} line={id} size="sm" />
                                   ))}
                                 </span>
                               </div>
-                              <p className="mt-2 text-sm text-ink-600">
+                              <p className="mt-1 text-sm text-ink-600">
                                 <span className="font-mono tabular-nums text-ink-900">
                                   {station.distance != null ? `${station.distance} ${t("unit.km")}` : "—"}
                                 </span>{" "}
@@ -694,10 +697,12 @@ const NearestStations = () => {
                   )}
                 </section>
 
-                <section className="rounded-lg border border-line-200 bg-surface-1 p-5">
-                  <h2 className="mb-4 font-sans text-lg font-semibold text-ink-900">{t("near.map")}</h2>
-                  <div className="overflow-hidden rounded-md border border-line-200">
-                    <MapContainer center={userLocation} zoom={15} className="h-[420px] w-full">
+                <section className="min-w-0 overflow-hidden rounded-lg border border-line-200 bg-surface-1">
+                  <h2 className="border-b border-line-200 px-4 py-3 font-sans text-lg font-semibold text-ink-900">
+                    {t("near.map")}
+                  </h2>
+                  <div className="overflow-hidden">
+                    <MapContainer center={userLocation} zoom={15} className="h-[350px] w-full sm:h-[420px]">
                       <BaseTiles />
                       <FitToPoints points={mapPoints} />
 
@@ -738,7 +743,7 @@ const NearestStations = () => {
                       ))}
                     </MapContainer>
                   </div>
-                  <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-600">
+                  <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-200 px-4 py-3 text-xs text-ink-600">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-3 w-3 rounded-full border-2 border-white bg-ink-900 shadow" />{" "}
                       {placeLabel(placeName) || t("near.you")}

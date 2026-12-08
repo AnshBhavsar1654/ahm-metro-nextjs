@@ -17,8 +17,8 @@ const downloadClass =
   "inline-flex items-center justify-center gap-2 rounded-md border border-line-200 bg-surface-1 px-4 py-2 text-sm font-semibold text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
 
 const tabClass = (active: boolean) =>
-  "inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent " +
-  (active ? "border-accent text-ink-900" : "border-transparent text-ink-600 hover:text-ink-900")
+  "inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent " +
+  (active ? "border-accent bg-navy-100 text-ink-900" : "border-transparent text-ink-600 hover:text-ink-900")
 
 const Stations = () => {
   const router = useRouter()
@@ -50,13 +50,24 @@ const Stations = () => {
     router.push(`/routes?${query}`)
   }
 
+  const downloadLinks = (
+    <div className="flex flex-wrap gap-2">
+      <a href="/Map.pdf" download="Ahmedabad_Metro_Map.pdf" className={downloadClass}>
+        <Download strokeWidth={1.75} size={16} /> {t("map.mapPdf")}
+      </a>
+      <a href="/Route.pdf" download="Ahmedabad_Metro_Route_Guide.pdf" className={downloadClass}>
+        <Download strokeWidth={1.75} size={16} /> {t("map.routePdf")}
+      </a>
+    </div>
+  )
+
   return (
     <div className="min-h-screen bg-surface-0 pb-10">
       <PageHeader title={t("map.title")} subtitle={t("map.subtitle")} />
 
       <div className="mx-auto mt-6 max-w-7xl px-5">
-        <div className="flex flex-col gap-3 border-b border-line-200 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex" role="tablist" aria-label={t("map.view")}>
+        <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-line-200 bg-surface-1 p-3 sm:px-4">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("map.view")}>
             <button
               type="button"
               role="tab"
@@ -77,14 +88,28 @@ const Stations = () => {
               <MapIcon size={16} strokeWidth={1.75} /> {t("map.street")}
             </button>
           </div>
-          <div className="flex flex-wrap gap-2 pb-2">
-            <a href="/Map.pdf" download="Ahmedabad_Metro_Map.pdf" className={downloadClass}>
-              <Download strokeWidth={1.75} size={16} /> {t("map.mapPdf")}
-            </a>
-            <a href="/Route.pdf" download="Ahmedabad_Metro_Route_Guide.pdf" className={downloadClass}>
-              <Download strokeWidth={1.75} size={16} /> {t("map.routePdf")}
-            </a>
-          </div>
+          {showStreet ? (
+            downloadLinks
+          ) : (
+            <div>
+              <label htmlFor="map-station" className="mb-1 block text-xs font-semibold text-ink-900">
+                {t("map.goTo")}
+              </label>
+              <select
+                id="map-station"
+                value={station || ""}
+                onChange={(e) => update({ station: e.target.value || null })}
+                className="min-h-11 w-full rounded-md border border-outline bg-surface-0 px-3 py-2 text-sm text-ink-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent lg:w-64"
+              >
+                <option value="">{t("map.find")}</option>
+                {ALL_STATIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {stationOption(s)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         {!online && <p className="mt-3 text-sm text-ink-600">{t("offline.streetOnline")}</p>}
@@ -100,61 +125,6 @@ const Stations = () => {
           </div>
         ) : (
           <>
-            <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap gap-2" role="group" aria-label={t("map.oneLine")}>
-                <button
-                  type="button"
-                  aria-pressed={!line}
-                  onClick={() => update({ line: null })}
-                  className={
-                    "rounded-full border px-3 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent " +
-                    (!line
-                      ? "border-accent bg-navy-900 text-white"
-                      : "border-line-200 bg-surface-1 text-ink-900 hover:border-accent")
-                  }
-                >
-                  {t("map.allLines")}
-                </button>
-                {LINES.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    aria-pressed={line === l.id}
-                    onClick={() => update({ line: line === l.id ? null : l.id })}
-                    className={
-                      "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent " +
-                      (line === l.id
-                        ? "border-accent bg-navy-100 text-ink-900"
-                        : "border-line-200 bg-surface-1 text-ink-900 hover:border-accent")
-                    }
-                  >
-                    <LineBadge line={l.id} size="sm" />
-                    {lineName(l.name)}
-                    <span className="font-mono text-xs tabular-nums text-ink-600">{LINE_STATIONS[l.id].length}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div>
-                <label htmlFor="map-station" className="sr-only">
-                  {t("map.goTo")}
-                </label>
-                <select
-                  id="map-station"
-                  value={station || ""}
-                  onChange={(e) => update({ station: e.target.value || null })}
-                  className="w-full rounded-md border border-line-200 bg-surface-1 px-3 py-2 text-sm text-ink-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent lg:w-64"
-                >
-                  <option value="">{t("map.find")}</option>
-                  {ALL_STATIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {stationOption(s)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
             {planFrom && (
               <div
                 role="status"
@@ -175,8 +145,41 @@ const Stations = () => {
               </div>
             )}
 
-            <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,23rem)]">
               <div className="overflow-hidden rounded-lg border border-line-200 bg-surface-1">
+                <div className="flex flex-wrap gap-2 border-b border-line-200 p-3" role="group" aria-label={t("map.oneLine")}>
+                  <button
+                    type="button"
+                    aria-pressed={!line}
+                    onClick={() => update({ line: null })}
+                    className={
+                      "min-h-9 rounded-md border px-3 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent " +
+                      (!line
+                        ? "border-accent bg-navy-900 text-white"
+                        : "border-line-200 bg-surface-1 text-ink-900 hover:border-accent")
+                    }
+                  >
+                    {t("map.allLines")}
+                  </button>
+                  {LINES.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      aria-pressed={line === l.id}
+                      onClick={() => update({ line: line === l.id ? null : l.id })}
+                      className={
+                        "inline-flex items-center gap-2 min-h-9 rounded-md border px-3 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent " +
+                        (line === l.id
+                          ? "border-accent bg-navy-100 text-ink-900"
+                          : "border-line-200 bg-surface-1 text-ink-900 hover:border-accent")
+                      }
+                    >
+                      <LineBadge line={l.id} size="sm" />
+                      {lineName(l.name)}
+                      <span className="font-mono text-xs tabular-nums text-ink-600">{LINE_STATIONS[l.id].length}</span>
+                    </button>
+                  ))}
+                </div>
                 <NetworkMap selected={station} onSelect={(s) => update({ station: s })} highlight={line} />
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line-200 px-4 py-2 text-xs text-ink-600">
                   <span className="inline-flex items-center gap-1.5">
@@ -209,7 +212,7 @@ const Stations = () => {
                 </div>
               </div>
 
-              <div id="station-panel" className="lg:sticky lg:top-20">
+              <div id="station-panel" className="scroll-mt-20 space-y-3 lg:sticky lg:top-20">
                 {station ? (
                   <StationPanel
                     station={station}
@@ -224,6 +227,7 @@ const Stations = () => {
                     <p className="text-sm text-ink-600">{t("map.empty")}</p>
                   </div>
                 )}
+                {downloadLinks}
               </div>
             </div>
           </>

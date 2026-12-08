@@ -23,14 +23,14 @@ const Row = ({ icon: Icon, children }: { icon: IconType; children: React.ReactNo
   </div>
 )
 
-const Card = ({ title, children }: { title?: string; children: React.ReactNode }) => (
+const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div className="rounded-lg border border-line-200 bg-surface-1 p-6">
-    {title && <h3 className="border-b border-line-200 pb-3 font-sans text-base font-semibold text-ink-900">{title}</h3>}
-    <div className={`space-y-3 text-sm text-ink-900 ${title ? "mt-4" : ""}`}>{children}</div>
+    <h2 className="border-b border-line-200 pb-3 font-sans text-lg font-semibold text-ink-900">{title}</h2>
+    <div className="mt-4 space-y-3 text-sm text-ink-900">{children}</div>
   </div>
 )
 
-const emailClass = "font-semibold text-accent underline-offset-2 hover:underline"
+const contactLinkClass = "break-words font-semibold text-accent underline underline-offset-2"
 
 const Contact = () => {
   const { t } = useI18n()
@@ -38,11 +38,66 @@ const Contact = () => {
     <div className="min-h-screen bg-surface-0 pb-10">
       <PageHeader title={t("contact.title")} subtitle={t("contact.subtitle")} />
 
-      <div className="mx-auto mt-6 max-w-7xl px-5">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <section className="flex flex-col gap-4">
-            <SectionTitle icon={MapPin}>{t("contact.office")}</SectionTitle>
-            <Card>
+      <div className="mx-auto mt-6 max-w-7xl space-y-4 px-5">
+        <section
+          aria-label={t("contact.info")}
+          className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line-200 bg-surface-1 p-5"
+        >
+          <div className="min-w-0">
+            <SectionTitle icon={Phone}>{t("contact.passenger")}</SectionTitle>
+            <a className={`${contactLinkClass} mt-2 inline-block text-sm`} href="mailto:care@gujaratmetrorail.com">
+              care@gujaratmetrorail.com
+            </a>
+          </div>
+          <a className="journey-action font-mono tabular-nums" href="tel:+917922960123">
+            <Phone size={16} aria-hidden="true" /> +91-79-22960123
+          </a>
+        </section>
+
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <Card title={t("contact.lost")}>
+            <Row icon={MapPin}>
+              <span>{t("contact.lostOffice")}</span>
+            </Row>
+            <Row icon={Phone}>
+              <a className={`${contactLinkClass} font-mono tabular-nums`} href="tel:+917922960123">
+                079-22960123
+              </a>
+            </Row>
+            <Row icon={Mail}>
+              <a className={contactLinkClass} href="mailto:care@gujaratmetrorail.com">
+                care@gujaratmetrorail.com
+              </a>
+            </Row>
+            <Row icon={Clock}>
+              <span>
+                {t("contact.hours")} <span className="font-mono tabular-nums">10:30–18:10</span>
+              </span>
+            </Row>
+            <div className="rounded-md bg-navy-100 p-4">
+              <h3 className="font-semibold text-ink-900">{t("contact.important")}</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-ink-900">
+                {["contact.lost1", "contact.lost2", "contact.lost3", "contact.lost4"].map((key) => (
+                  <li key={key}>{t(key)}</li>
+                ))}
+              </ul>
+            </div>
+          </Card>
+
+          <div className="grid gap-4">
+            <Card title={t("contact.general")}>
+              <Row icon={Phone}>
+                <a className={`${contactLinkClass} font-mono tabular-nums`} href="tel:+917923248572">
+                  +91-79-23248572
+                </a>
+              </Row>
+              <Row icon={Mail}>
+                <a className={contactLinkClass} href="mailto:info@gujaratmetrorail.com">
+                  info@gujaratmetrorail.com
+                </a>
+              </Row>
+            </Card>
+            <Card title={t("contact.office")}>
               <p className="font-semibold">{t("contact.company")}</p>
               <p className="font-mono text-xs text-ink-600">CIN U60200GJ20105GC059CO407</p>
               <Row icon={MapPin}>
@@ -59,62 +114,7 @@ const Contact = () => {
                 {t("contact.viewMap")}
               </a>
             </Card>
-          </section>
-
-          <section className="flex flex-col gap-4">
-            <SectionTitle icon={Phone}>{t("contact.info")}</SectionTitle>
-            <Card title={t("contact.passenger")}>
-              <Row icon={Phone}>
-                <span className="font-mono tabular-nums">+91-79-22960123</span>
-              </Row>
-              <Row icon={Mail}>
-                <a className={emailClass} href="mailto:care@gujaratmetrorail.com">
-                  care@gujaratmetrorail.com
-                </a>
-              </Row>
-            </Card>
-            <Card title={t("contact.general")}>
-              <Row icon={Phone}>
-                <span className="font-mono tabular-nums">+91-79-23248572</span>
-              </Row>
-              <Row icon={Mail}>
-                <a className={emailClass} href="mailto:info@gujaratmetrorail.com">
-                  info@gujaratmetrorail.com
-                </a>
-              </Row>
-            </Card>
-          </section>
-
-          <section className="flex flex-col gap-4">
-            <SectionTitle icon={Clock}>{t("contact.lost")}</SectionTitle>
-            <Card>
-              <Row icon={MapPin}>
-                <span>{t("contact.lostOffice")}</span>
-              </Row>
-              <Row icon={Phone}>
-                <span className="font-mono tabular-nums">079-22960123</span>
-              </Row>
-              <Row icon={Mail}>
-                <a className={emailClass} href="mailto:care@gujaratmetrorail.com">
-                  care@gujaratmetrorail.com
-                </a>
-              </Row>
-              <Row icon={Clock}>
-                <span>
-                  {t("contact.hours")} <span className="font-mono tabular-nums">10:30–18:10</span>
-                </span>
-              </Row>
-
-              <div className="mt-2 rounded-md border-l-4 border-accent bg-navy-100 p-4">
-                <h4 className="font-semibold text-ink-900">{t("contact.important")}</h4>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-ink-900">
-                  {["contact.lost1", "contact.lost2", "contact.lost3", "contact.lost4"].map((key) => (
-                    <li key={key}>{t(key)}</li>
-                  ))}
-                </ul>
-              </div>
-            </Card>
-          </section>
+          </div>
         </div>
       </div>
     </div>

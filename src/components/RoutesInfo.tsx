@@ -19,7 +19,7 @@ import { JourneyLocationInput, resolveJourneyInput, stationInput, type JourneyIn
 import { RouteDetailsSkeleton } from "./Skeleton"
 import { API_URL } from "@/lib/api"
 import { LINES, lineColor, type Line } from "@/lib/lines"
-import { ALL_STATIONS, LINE_FREQUENCY, LINE_STATIONS, routeStopLines, stationStatus } from "@/lib/network"
+import { ALL_STATIONS, LINE_FREQUENCY, LINE_STATIONS, isOperational, routeStopLines, stationStatus } from "@/lib/network"
 import { NextTrainsCard } from "./JourneySummary"
 import { loadRecent, saveRecent, type Journey } from "@/lib/recent"
 import {
@@ -100,6 +100,9 @@ const RoutesInfo = () => {
   })
   const [recent, setRecent] = useState(loadRecent)
   const { data: personalization, ready: personalizationReady } = usePersonalization()
+  const { home, work } = personalization
+  const commute = home && work && home !== work && isOperational(home) && isOperational(work) ? { from: home, to: work } : null
+  const hasShortcuts = Boolean(commute || personalization.routes.length || recent.length)
   const [copied, setCopied] = useState(false)
   const { theme } = useTheme()
   const { t, station: localName, line: lineName } = useI18n()
@@ -470,30 +473,6 @@ const RoutesInfo = () => {
             </div>
           </form>
 
-          {(personalization.routes.length > 0 || recent.length > 0) && (
-            <div className="mt-4 border-t border-line-200 pt-4">
-              <SavedRoutes routes={personalization.routes} run={runStations} disabled={loading} />
-              {recent.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-600">
-                    <History size={14} strokeWidth={1.75} /> {t("common.recent")}
-                  </span>
-                  {recent.map((j) => (
-                    <button
-                      key={`${j.from}>${j.to}`}
-                      type="button"
-                      disabled={loading}
-                      onClick={() => runStations(j)}
-                      className="min-h-9 rounded-md border border-line-200 bg-surface-0 px-3 py-1 text-xs font-medium text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
-                    >
-                      {localName(j.from)} → {localName(j.to)}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
           {error && (
             <div
               role="alert"
@@ -504,58 +483,117 @@ const RoutesInfo = () => {
           )}
         </div>
 
-        {loading && (
-          <div className="mt-6">
-            <RouteDetailsSkeleton />
+        {(hasShortcuts || loading || (doorTrip && displayedRoute)) && (
+          <div
+            className={`mt-4 grid items-start gap-4 ${hasShortcuts && (loading || doorTrip) ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}
+          >
+            {loading && <RouteDetailsSkeleton />}
+            {doorTrip && displayedRoute && !loading && (
+              <div ref={resultRef} tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-4 focus:outline-none">
+                {localResult && (
+                  <p role="status" className="text-sm text-ink-600">
+                    {t("offline.localResult")}
+                  </p>
+                )}
+                <DoorJourneySummary options={options} active={optionIndex} select={setOptionIndex}>
+                  {routeToSave && (
+                    <button
+                      type="button"
+                      className={resultActionClass}
+                      aria-pressed={isSaved}
+                      disabled={!personalizationReady || isSaved}
+                      onClick={() => saveRoute(routeToSave)}
+                    >
+                      <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
+                      {t(isSaved ? "personal.saved" : "personal.saveRoute")}
+                    </button>
+                  )}
+                  <button type="button" className={resultActionClass} onClick={() => runJourney(to, from)}>
+                    <ArrowRightLeft size={14} aria-hidden="true" /> {t("personal.reverseJourney")}
+                  </button>
+                  {selectedSource && selectedDest && (
+                    <button type="button" onClick={share} className={resultActionClass}>
+                      {copied ? <Check size={14} className="text-go-600" /> : <Share2 size={14} strokeWidth={1.75} />}
+                      {copied ? t("routes.copied") : t("routes.share")}
+                    </button>
+                  )}
+                </DoorJourneySummary>
+                {doorTrip.nextTrains ? (
+                  <NextTrainsCard data={doorTrip.nextTrains} />
+                ) : selectedSource && selectedDest && doorTrip.availability !== "future" ? (
+                  <details className="rounded-lg border border-line-200 bg-surface-1 px-4 py-3 text-sm">
+                    <summary className="cursor-pointer font-semibold text-ink-900">{t("routes.freqTitle")}</summary>
+                    <ul className="mt-2 space-y-1.5 text-ink-600">
+                      {[...new Set(doorTrip.legs.map((leg) => leg.line))].map((name) => (
+                        <li key={name}>
+                          <span className="font-medium text-ink-900">{lineName(name)}. </span>
+                          {t(LINE_FREQUENCY[lineByName[name]!.id])}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : null}
+              </div>
+            )}
+            {hasShortcuts && (
+              <aside
+                aria-label={t("personal.journeyShortcuts")}
+                className="min-w-0 rounded-lg border border-line-200 bg-surface-1"
+              >
+                <h2 className="border-b border-line-200 px-4 py-3 text-base font-semibold">{t("personal.journeyShortcuts")}</h2>
+                <div className="space-y-4 p-4">
+                  {commute && (
+                    <div>
+                      <p className="mb-2 text-sm text-ink-600">
+                        {localName(commute.from)} → {localName(commute.to)}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className={resultActionClass}
+                          disabled={loading}
+                          onClick={() => runStations(commute)}
+                        >
+                          {t("personal.homeToWork")}
+                        </button>
+                        <button
+                          type="button"
+                          className={resultActionClass}
+                          disabled={loading}
+                          onClick={() => runStations({ from: commute.to, to: commute.from })}
+                        >
+                          {t("personal.workToHome")}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  <SavedRoutes routes={personalization.routes} run={runStations} disabled={loading} />
+                  {recent.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-600">
+                        <History size={14} strokeWidth={1.75} /> {t("common.recent")}
+                      </span>
+                      {recent.map((j) => (
+                        <button
+                          key={`${j.from}>${j.to}`}
+                          type="button"
+                          disabled={loading}
+                          onClick={() => runStations(j)}
+                          className="min-h-9 rounded-md border border-line-200 bg-surface-0 px-3 py-1 text-xs font-medium text-ink-900 transition hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+                        >
+                          {localName(j.from)} → {localName(j.to)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </aside>
+            )}
           </div>
         )}
 
         {doorTrip && displayedRoute && !loading && (
-          <div ref={resultRef} tabIndex={-1} className="mt-6 scroll-mt-20 space-y-6 outline-none">
-            {localResult && (
-              <p role="status" className="text-sm text-ink-600">
-                {t("offline.localResult")}
-              </p>
-            )}
-            <DoorJourneySummary options={options} active={optionIndex} select={setOptionIndex}>
-              {routeToSave && (
-                <button
-                  type="button"
-                  className={resultActionClass}
-                  aria-pressed={isSaved}
-                  disabled={!personalizationReady || isSaved}
-                  onClick={() => saveRoute(routeToSave)}
-                >
-                  <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
-                  {t(isSaved ? "personal.saved" : "personal.saveRoute")}
-                </button>
-              )}
-              <button type="button" className={resultActionClass} onClick={() => runJourney(to, from)}>
-                <ArrowRightLeft size={14} aria-hidden="true" /> {t("personal.reverseJourney")}
-              </button>
-              {selectedSource && selectedDest && (
-                <button type="button" onClick={share} className={resultActionClass}>
-                  {copied ? <Check size={14} className="text-go-600" /> : <Share2 size={14} strokeWidth={1.75} />}
-                  {copied ? t("routes.copied") : t("routes.share")}
-                </button>
-              )}
-            </DoorJourneySummary>
-            {doorTrip.nextTrains ? (
-              <NextTrainsCard data={doorTrip.nextTrains} />
-            ) : selectedSource && selectedDest && doorTrip.availability !== "future" ? (
-              <details className="rounded-lg border border-line-200 bg-surface-1 px-4 py-3 text-sm">
-                <summary className="cursor-pointer font-semibold text-ink-900">{t("routes.freqTitle")}</summary>
-                <ul className="mt-2 space-y-1.5 text-ink-600">
-                  {[...new Set(doorTrip.legs.map((leg) => leg.line))].map((name) => (
-                    <li key={name}>
-                      <span className="font-medium text-ink-900">{lineName(name)}. </span>
-                      {t(LINE_FREQUENCY[lineByName[name]!.id])}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ) : null}
-
+          <div className="mt-4">
             {/* Map and Route Display */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Map */}

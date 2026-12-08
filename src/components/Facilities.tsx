@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import {
   Users,
   Accessibility,
@@ -41,45 +42,92 @@ const categories = [
 
 type Facility = { key: string; icon: Icon; described?: boolean }
 
-const facilitiesData: Record<string, Facility[]> = {
+type FacilityGroup = { title: string; facilities: Facility[] }
+
+const facilityGroups: Record<string, FacilityGroup[]> = {
   passengers: [
-    { key: "escalators", icon: TrendingUp },
-    { key: "signage", icon: SignpostBig },
-    { key: "smartCard", icon: CreditCard },
-    { key: "tvm", icon: TicketCheck },
-    { key: "water", icon: Droplets },
-    { key: "firstAid", icon: HeartPulse },
-    { key: "seating", icon: Armchair },
-    { key: "lifts", icon: ArrowUpDown },
-    { key: "displays", icon: MonitorPlay },
-    { key: "washrooms", icon: Toilet },
-    { key: "tv", icon: Tv },
-    { key: "pa", icon: Megaphone },
+    {
+      title: "stationMovement",
+      facilities: [
+        { key: "escalators", icon: TrendingUp },
+        { key: "signage", icon: SignpostBig },
+        { key: "lifts", icon: ArrowUpDown },
+        { key: "seating", icon: Armchair },
+      ],
+    },
+    {
+      title: "ticketsInformation",
+      facilities: [
+        { key: "smartCard", icon: CreditCard },
+        { key: "tvm", icon: TicketCheck },
+        { key: "displays", icon: MonitorPlay },
+        { key: "pa", icon: Megaphone },
+        { key: "tv", icon: Tv },
+      ],
+    },
+    {
+      title: "stationAmenities",
+      facilities: [
+        { key: "water", icon: Droplets },
+        { key: "washrooms", icon: Toilet },
+        { key: "firstAid", icon: HeartPulse },
+      ],
+    },
   ],
   "differently-abled": [
-    { key: "wideGates", icon: DoorOpen },
-    { key: "tactile", icon: Route },
-    { key: "ramps", icon: TrendingUp },
-    { key: "wheelchairs", icon: Accessibility },
-    { key: "braille", icon: ArrowUpDown },
-    { key: "wheelchairSpace", icon: Accessibility },
-    { key: "accessibleWashrooms", icon: Toilet },
-    { key: "lowCounters", icon: Info },
-    { key: "assistance", icon: HandHelping },
+    {
+      title: "platformAccess",
+      facilities: [
+        { key: "wideGates", icon: DoorOpen },
+        { key: "ramps", icon: TrendingUp },
+        { key: "tactile", icon: Route },
+        { key: "braille", icon: ArrowUpDown },
+      ],
+    },
+    {
+      title: "boardingAssistance",
+      facilities: [
+        { key: "wheelchairs", icon: Accessibility },
+        { key: "wheelchairSpace", icon: Accessibility },
+        { key: "assistance", icon: HandHelping },
+      ],
+    },
+    {
+      title: "stationAccessibility",
+      facilities: [
+        { key: "accessibleWashrooms", icon: Toilet },
+        { key: "lowCounters", icon: Info },
+      ],
+    },
   ],
   emergency: [
-    { key: "stopPlunger", described: true, icon: LifeBuoy },
-    { key: "tripSystem", described: true, icon: TriangleAlert },
-    { key: "fireAlarm", described: true, icon: Flame },
-    { key: "extinguishers", described: true, icon: FireExtinguisher },
-    { key: "hose", described: true, icon: Flame },
-    { key: "detrainment", described: true, icon: Route },
-    { key: "exitSignage", described: true, icon: SignpostBig },
-    { key: "evacuationMaps", described: true, icon: Map },
-    { key: "stretchers", described: true, icon: HeartPulse },
-    { key: "alarm", described: true, icon: Phone },
-    { key: "callPoint", described: true, icon: Bell },
-    { key: "smoke", described: true, icon: Siren },
+    {
+      title: "emergencyHelp",
+      facilities: [
+        { key: "alarm", described: true, icon: Phone },
+        { key: "exitSignage", described: true, icon: SignpostBig },
+        { key: "evacuationMaps", described: true, icon: Map },
+        { key: "stretchers", described: true, icon: HeartPulse },
+      ],
+    },
+    {
+      title: "platformSafety",
+      facilities: [
+        { key: "stopPlunger", described: true, icon: LifeBuoy },
+        { key: "tripSystem", described: true, icon: TriangleAlert },
+        { key: "callPoint", described: true, icon: Bell },
+      ],
+    },
+    {
+      title: "fireEvacuation",
+      facilities: [
+        { key: "fireAlarm", described: true, icon: Flame },
+        { key: "extinguishers", described: true, icon: FireExtinguisher },
+        { key: "hose", described: true, icon: Flame },
+        { key: "detrainment", described: true, icon: Route },
+        { key: "smoke", described: true, icon: Siren },
+      ],
+    },
   ],
 }
 
@@ -92,41 +140,56 @@ const Facilities = () => {
       <PageHeader title={t("fac.title")} subtitle={t("fac.subtitle")} />
 
       <div className="mx-auto mt-6 max-w-7xl px-5">
-        <div className="flex flex-col gap-3 sm:flex-row" role="tablist" aria-label={t("fac.tabs")}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("fac.tabs")}>
           {categories.map(({ id, icon: Icon }) => {
             const isActive = selected === id
             return (
               <button
                 key={id}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
+                aria-pressed={isActive}
                 onClick={() => setSelected(id)}
                 className={
-                  "flex items-center gap-3 rounded-md border px-4 py-3 text-left text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 " +
+                  "flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent " +
                   (isActive
-                    ? "border-accent bg-navy-900 text-white"
+                    ? "border-accent bg-navy-100 text-ink-900"
                     : "border-line-200 bg-surface-1 text-ink-900 hover:border-accent")
                 }
               >
-                <Icon strokeWidth={1.75} size={20} />
+                <Icon strokeWidth={1.75} size={17} aria-hidden="true" />
                 {t(`fac.cat.${id}`)}
               </button>
             )
           })}
         </div>
 
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {facilitiesData[selected]!.map(({ key, described, icon: Icon }) => (
-            <li key={key} className="flex items-start gap-4 rounded-lg border border-line-200 bg-surface-1 p-5">
-              <Icon strokeWidth={1.75} size={26} className="shrink-0 text-accent" />
-              <div>
-                <h3 className="font-sans text-sm font-semibold leading-snug text-ink-900">{t(`fac.${key}`)}</h3>
-                {described && <p className="mt-1 text-sm leading-relaxed text-ink-600">{t(`fac.${key}Text`)}</p>}
-              </div>
-            </li>
+        <div className="mt-4 grid divide-y divide-line-200 rounded-lg border border-line-200 bg-surface-1 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {facilityGroups[selected]!.map(({ title, facilities }) => (
+            <section key={title} className="min-w-0 p-4 sm:p-5">
+              <h2 className="text-lg font-semibold text-ink-900">{t(`fac.group.${title}`)}</h2>
+              <ul className="mt-2 divide-y divide-line-200">
+                {facilities.map(({ key, described, icon: Icon }) => (
+                  <li key={key} className="flex items-start gap-2.5 py-2.5">
+                    <Icon strokeWidth={1.75} size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-medium leading-snug text-ink-900">{t(`fac.${key}`)}</h3>
+                      {described && <p className="mt-1 text-sm leading-relaxed text-ink-600">{t(`fac.${key}Text`)}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line-200 bg-surface-1 px-4 py-3">
+          <p className="text-sm text-ink-600">{t("info.subtitle")}</p>
+          <Link
+            href="/stations-info"
+            className="inline-flex min-h-9 items-center font-semibold text-accent underline underline-offset-2"
+          >
+            {t("info.title")}
+          </Link>
+        </div>
       </div>
     </div>
   )

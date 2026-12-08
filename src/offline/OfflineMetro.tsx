@@ -43,6 +43,7 @@ export default function OfflineMetro() {
   const saved = trip && data.routes.some((route) => sameJourney(route, { from: trip.boarding, to: trip.alighting }))
   const home = data.home
   const work = data.work
+  const hasCommute = home && work && home !== work && isOperational(home) && isOperational(work)
 
   useEffect(() => {
     if (result) resultRef.current?.focus()
@@ -93,9 +94,6 @@ export default function OfflineMetro() {
           <h1 className="mt-1 text-3xl font-semibold">{t("offline.tools")}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href="#offline-timetable" className={buttonClass}>
-            {t("schedule.title")}
-          </a>
           {online && (
             // This standalone screen has no Next.js router.
             // eslint-disable-next-line @next/next/no-html-link-for-pages
@@ -107,103 +105,144 @@ export default function OfflineMetro() {
       </header>
       <p className="mb-4 text-sm text-ink-600">{t("offline.scope")}</p>
 
-      <section className="rounded-lg border border-line-200 bg-surface-1 p-4 sm:p-5" aria-label={t("routes.title")}>
-        <SavedRoutes routes={data.routes} run={run} disabled={false} />
-        {home && work && home !== work && isOperational(home) && isOperational(work) && (
-          <div className="mb-4 flex flex-wrap gap-2">
-            <button type="button" className={buttonClass} onClick={() => run({ from: home, to: work })}>
-              {t("personal.homeToWork")}
-            </button>
-            <button type="button" className={buttonClass} onClick={() => run({ from: work, to: home })}>
-              {t("personal.workToHome")}
-            </button>
-          </div>
-        )}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (from.point?.kind !== "station" || to.point?.kind !== "station") {
-              setNeedsStations(true)
-              return
-            }
-            run({ from: from.point.name, to: to.point.name })
-          }}
-        >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <JourneyLocationInput
-              label={t("common.from")}
-              value={from}
-              onChange={(value) => updateEndpoint(value, setFrom)}
-              stations={ALL_STATIONS}
-              stationOnly
-              showShortcuts
-              allowFutureStations
-            />
-            <JourneyLocationInput
-              label={t("common.to")}
-              value={to}
-              onChange={(value) => updateEndpoint(value, setTo)}
-              stations={ALL_STATIONS}
-              stationOnly
-              showShortcuts
-              allowFutureStations
-            />
-          </div>
-          <button type="submit" className="journey-action mt-4">
-            {t("door.find")}
-          </button>
-        </form>
-        {needsStations && (
-          <p role="alert" className="mt-3 text-sm text-alert-600">
-            {t("offline.chooseStations")}
-          </p>
-        )}
-        {recent.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line-200 pt-3">
-            <span className="text-sm text-ink-600">{t("common.recent")}</span>
-            {recent.map((journey) => (
-              <button
-                key={JSON.stringify([journey.from, journey.to])}
-                type="button"
-                className={buttonClass}
-                onClick={() => run(journey)}
-              >
-                {station(journey.from)} → {station(journey.to)}
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
+      <div id="offline-timetable" className="mb-4 scroll-mt-6">
+        <OfflineDownload inOfflineTools className="" />
+      </div>
 
-      {result && (
-        <div ref={resultRef} tabIndex={-1} className="mt-4">
-          {trip && options ? (
-            <DoorJourneySummary options={options} active={active} select={setOption}>
-              <button
-                type="button"
-                className={buttonClass}
-                disabled={saved}
-                onClick={() => saveRoute({ from: trip.boarding, to: trip.alighting })}
-              >
-                <Bookmark size={15} aria-hidden="true" /> {t(saved ? "personal.saved" : "personal.saveRoute")}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <section className="rounded-lg border border-line-200 bg-surface-1 p-4 sm:p-5" aria-labelledby="offline-plan">
+            <h2 id="offline-plan" className="mb-4 text-lg font-semibold">
+              {t("routes.title")}
+            </h2>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (from.point?.kind !== "station" || to.point?.kind !== "station") {
+                  setNeedsStations(true)
+                  return
+                }
+                run({ from: from.point.name, to: to.point.name })
+              }}
+            >
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                <JourneyLocationInput
+                  label={t("common.from")}
+                  value={from}
+                  onChange={(value) => updateEndpoint(value, setFrom)}
+                  stations={ALL_STATIONS}
+                  stationOnly
+                  showShortcuts
+                  allowFutureStations
+                />
+                <button
+                  type="button"
+                  aria-label={t("routes.swap")}
+                  className={`${buttonClass} col-start-2 row-span-2 row-start-1 self-center border-outline sm:row-span-1 sm:self-end`}
+                  onClick={() => {
+                    setFrom(to)
+                    setTo(from)
+                    clearResult()
+                  }}
+                >
+                  <ArrowRightLeft size={16} aria-hidden="true" />
+                </button>
+                <JourneyLocationInput
+                  label={t("common.to")}
+                  value={to}
+                  onChange={(value) => updateEndpoint(value, setTo)}
+                  stations={ALL_STATIONS}
+                  stationOnly
+                  showShortcuts
+                  allowFutureStations
+                />
+              </div>
+              <button type="submit" className="journey-action mt-4">
+                {t("door.find")}
               </button>
-              <button type="button" className={buttonClass} onClick={() => run({ from: trip.alighting, to: trip.boarding })}>
-                <ArrowRightLeft size={15} aria-hidden="true" /> {t("personal.reverseJourney")}
-              </button>
-            </DoorJourneySummary>
-          ) : (
-            <p role="alert" className="rounded-md border border-line-200 bg-surface-1 p-4 text-sm text-alert-600">
-              {t(
-                from.point?.kind === "station" && to.point?.kind === "station" && from.point.name === to.point.name
-                  ? "routes.different"
-                  : "offline.noRoute",
+            </form>
+            {needsStations && (
+              <p role="alert" className="mt-3 text-sm text-alert-600">
+                {t("offline.chooseStations")}
+              </p>
+            )}
+          </section>
+
+          {result && (
+            <div ref={resultRef} tabIndex={-1} className="mt-4">
+              {trip && options ? (
+                <DoorJourneySummary options={options} active={active} select={setOption}>
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={saved}
+                    onClick={() => saveRoute({ from: trip.boarding, to: trip.alighting })}
+                  >
+                    <Bookmark size={15} aria-hidden="true" /> {t(saved ? "personal.saved" : "personal.saveRoute")}
+                  </button>
+                  <button type="button" className={buttonClass} onClick={() => run({ from: trip.alighting, to: trip.boarding })}>
+                    <ArrowRightLeft size={15} aria-hidden="true" /> {t("personal.reverseJourney")}
+                  </button>
+                </DoorJourneySummary>
+              ) : (
+                <p role="alert" className="rounded-md border border-line-200 bg-surface-1 p-4 text-sm text-alert-600">
+                  {t(
+                    from.point?.kind === "station" && to.point?.kind === "station" && from.point.name === to.point.name
+                      ? "routes.different"
+                      : "offline.noRoute",
+                  )}
+                </p>
               )}
-            </p>
+            </div>
           )}
         </div>
-      )}
+        <aside className="min-w-0 rounded-lg border border-line-200 bg-surface-1" aria-label={t("personal.journeyShortcuts")}>
+          <div className="flex flex-wrap gap-2 border-b border-line-200 p-4">
+            <a href="#offline-diagram" className={buttonClass}>
+              {t("map.diagram")}
+            </a>
+            <a href="#offline-timetable" className={buttonClass}>
+              {t("schedule.title")}
+            </a>
+          </div>
+          {(data.routes.length > 0 || recent.length > 0 || hasCommute) && (
+            <div className="p-4">
+              <SavedRoutes routes={data.routes} run={run} disabled={false} />
+              {hasCommute && (
+                <div className="mb-4 flex flex-wrap gap-2">
+                  <button type="button" className={buttonClass} onClick={() => run({ from: home, to: work })}>
+                    {t("personal.homeToWork")}
+                  </button>
+                  <button type="button" className={buttonClass} onClick={() => run({ from: work, to: home })}>
+                    {t("personal.workToHome")}
+                  </button>
+                </div>
+              )}
+              {recent.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line-200 pt-3">
+                  <span className="text-sm text-ink-600">{t("common.recent")}</span>
+                  {recent.map((journey) => (
+                    <button
+                      key={JSON.stringify([journey.from, journey.to])}
+                      type="button"
+                      className={buttonClass}
+                      onClick={() => run(journey)}
+                    >
+                      {station(journey.from)} → {station(journey.to)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </aside>
+      </div>
 
-      <section className="mt-5 rounded-lg border border-line-200 bg-surface-1 p-4 sm:p-5" aria-label={t("map.diagram")}>
+      <section
+        id="offline-diagram"
+        className="mt-5 scroll-mt-6 rounded-lg border border-line-200 bg-surface-1 p-4 sm:p-5"
+        aria-label={t("map.diagram")}
+      >
         <h2 className="mb-3 text-lg font-semibold">{t("map.diagram")}</h2>
         <div className="mb-3 max-w-sm">
           <JourneyLocationInput
@@ -243,9 +282,6 @@ export default function OfflineMetro() {
           </div>
         )}
       </section>
-      <div id="offline-timetable">
-        <OfflineDownload inOfflineTools />
-      </div>
     </main>
   )
 }

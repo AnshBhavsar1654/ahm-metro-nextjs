@@ -6,7 +6,13 @@ import { useI18n } from "@/i18n"
 import { useOnline } from "@/lib/online"
 import { OfflinePackError, offlinePack, type DownloadProgress, type OfflineFailure, type OfflinePack } from "@/lib/offline-pack"
 
-export default function OfflineDownload({ inOfflineTools = false }: { inOfflineTools?: boolean }) {
+export default function OfflineDownload({
+  inOfflineTools = false,
+  className = "my-3",
+}: {
+  inOfflineTools?: boolean
+  className?: string
+}) {
   const { t, locale } = useI18n()
   const online = useOnline()
   const [supported, setSupported] = useState(false)
@@ -57,7 +63,7 @@ export default function OfflineDownload({ inOfflineTools = false }: { inOfflineT
   return (
     <section
       aria-label={t("offline.title")}
-      className="my-3 rounded-lg border border-line-200 bg-surface-1 p-4 text-left text-ink-900"
+      className={`rounded-lg border border-line-200 bg-surface-1 p-4 text-left text-ink-900 ${className}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
